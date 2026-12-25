@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">Sarvatram — City Spatial &amp; Transit Blueprint</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-city="bengaluru">
+
+  <header class="sarvatram-banner" id="siteBanner">
+    <a href="index.html" class="banner-brand">Sarvatram</a>
+    <span class="banner-tagline">Everywhere, Simplified</span>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" id="breadcrumbNav">
+      <a href="index.html">Home</a> &gt;
+      <a href="index.html#cities">Cities</a> &gt;
+      <span id="crumbCity">City</span>
+    </nav>
+
+    <div class="city-title-block">
+      <h1 id="cityHeading">Loading City...</h1>
+      <div class="city-meta-sub" id="cityMetaSub"></div>
+    </div>
+
+    <div class="city-desc" id="cityDesc"></div>
+
+<!-- PART 1: TRANSIT GUIDE -->
+    <section class="guide-part" id="part-transit">
+      <div class="part-header">
+        <span class="part-kicker">Part 01</span>
+        <h2 class="part-title">Transit Guide</h2>
+      </div>
+
+      <section class="dashboard-card">
+        <div class="section-head" id="kpiHeading">Metropolitan Transit Network</div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+      </section>
+
+      <details class="section-accordion" id="acc-gateways" open>
+        <summary>
+          <div class="summary-title-group">
+            <span>Transit Gateways</span>
+            <span class="summary-hint" id="gwSummaryHint"></span>
+          </div>
+          <span class="summary-pill"></span>
+        </summary>
+        <div class="accordion-body" id="gatewaysBody"></div>
+      </details>
+
+      <details class="section-accordion" id="acc-interchanges">
+        <summary>
+          <div class="summary-title-group">
+            <span>Interchange Stations</span>
+            <span class="summary-hint" id="icSummaryHint"></span>
+          </div>
+          <span class="summary-pill"></span>
+        </summary>
+        <div class="accordion-body" id="interchangesBody"></div>
+      </details>
+
+      <details class="section-accordion" id="acc-blueprint">
+        <summary>
+          <div class="summary-title-group">
+            <span>Transit Blueprint</span>
+            <span class="summary-hint" id="bpSummaryHint"></span>
+          </div>
+          <span class="summary-pill"></span>
+        </summary>
+        <div class="accordion-body" id="blueprintBody"></div>
+      </details>
+    </section>
+
+    <!-- PART 2: SPATIAL GUIDE -->
+    <section class="guide-part" id="part-spatial">
+      <div class="part-header">
+        <span class="part-kicker">Part 02</span>
+        <h2 class="part-title">Spatial Guide</h2>
+      </div>
+
+      <details class="section-accordion" id="acc-spatial-guide" open>
+        <summary>
+          <div class="summary-title-group">
+            <span>Spatial Guide &amp; Neighbourhoods</span>
+            <span class="summary-hint" id="sgSummaryHint">Aerotropolis • Zones &amp; Neighbourhoods • Port / Final Zone</span>
+          </div>
+          <span class="summary-pill"></span>
+        </summary>
+        <div class="accordion-body" id="spatialGuideBody"></div>
+      </details>
+    </section>
+
+    <footer class="sarvatram-footer">
+      <p style="font-weight: 600; text-transform: uppercase;">All Rights Reserved &copy; copyright Kishor Rajeeva</p>
+      <div class="footer-links" id="siblingLinks"></div>
+    </footer>
+  </main>
+
+  <aside class="sticky-download-bar" id="downloadBar">
+    <span class="download-title" id="downloadTitle">Spatial &amp; Transit Blueprint</span>
+    <a href="#" class="btn-download" id="downloadBtn" target="_blank" rel="noopener">Download PDF</a>
+  </aside>
+
+  <button class="back-to-top" id="backToTopBtn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">&uarr; Top</button>
+
+  <script src="sarvatram.js"></script>
+</body>
+</html>
