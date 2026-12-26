@@ -4050,7 +4050,8 @@
         }
       ]
     },
-    {
+    },
+    "aerotropolis": {
   "zone_code": "Z-00",
   "zone_type": "aerotropolis",
   "name": "Kempegowda Aerotropolis & Aviation Gateway",
