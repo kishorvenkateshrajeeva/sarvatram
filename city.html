@@ -39,10 +39,10 @@
       <div class="kpi-grid" id="kpiGrid"></div>
     </section>
 
-    <!-- Spatial Guide: Opens straight into BIAL Gateway & Aerotropolis -->
-    <section id="spatialGuideBody" aria-label="Spatial Guide"></section>
+    <!-- Satellite & Regional Links (pulled above Transit & Spatial Guide) -->
+    <section class="regional-strip" id="regionalLinksBar" aria-label="Satellite and Regional Links"></section>
 
-    <!-- Transit Reference Drawers -->
+    <!-- Transit Reference Drawers (pulled above Aerotropolis) -->
     <section class="reference-drawers" aria-label="Transit Reference">
       <details class="section-accordion" id="acc-gateways" open>
         <summary>
@@ -78,15 +78,18 @@
       </details>
     </section>
 
+    <!-- Spatial Guide: Opens straight into BIAL Gateway & Aerotropolis -->
+    <section id="spatialGuideBody" aria-label="Spatial Guide"></section>
+
     <footer class="sarvatram-footer">
       <p class="footer-copy">All Rights Reserved &copy; copyright Kishor Rajeeva</p>
       <div class="footer-links" id="siblingLinks"></div>
     </footer>
   </main>
 
-  <aside class="sticky-download-bar" id="downloadBar">
+  <aside class="sticky-download-bar hidden-bar" id="downloadBar">
     <span class="download-title" id="downloadTitle">Spatial &amp; Transit Blueprint</span>
-    <a href="#" class="btn-download" id="downloadBtn" target="_blank" rel="noopener">Download PDF</a>
+    <a href="#" class="btn-download" id="downloadBtn" target="_blank" rel="noopener noreferrer">Download PDF</a>
   </aside>
 
   <button class="back-to-top" id="backToTopBtn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">&uarr; Top</button>
