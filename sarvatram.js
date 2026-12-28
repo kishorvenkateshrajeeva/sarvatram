@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine
+   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.0)
    Reads <city_id>.json matching city-template.json
    ========================================================================== */
 
@@ -84,7 +84,7 @@
 
   function renderLinkList(items) {
     if (!Array.isArray(items) || !items.length) return "—";
-    return `<div class="inline-list">${items.map(renderLink).join("<span>•</span>")}</div>`;
+    return `<div class="cell-stack">${items.map(renderLink).join("")}</div>`;
   }
 
   function renderStackWings(wings) {
@@ -156,18 +156,43 @@
     const dlTitle = document.getElementById("downloadTitle");
     if (dlTitle) dlTitle.textContent = `${cityName} Spatial & Transit Blueprint`;
 
+    const dlBar = document.getElementById("downloadBar");
     const dlBtn = document.getElementById("downloadBtn");
-    if (dlBtn && hasValue(meta.pdf_download_url)) {
-      dlBtn.href = meta.pdf_download_url;
+    if (dlBtn && dlBar) {
+      if (hasValue(meta.pdf_download_url) && meta.pdf_download_url !== "#") {
+        dlBtn.href = meta.pdf_download_url;
+        dlBar.classList.remove("hidden-bar");
+      } else {
+        dlBar.classList.add("hidden-bar");
+      }
     }
 
     const sibBox = document.getElementById("siblingLinks");
     const siblings = Array.isArray(meta.sibling_cities) ? meta.sibling_cities : [];
     if (sibBox && siblings.length) {
       sibBox.innerHTML = siblings
-        .map((s) => `<a href="${esc(s.url || "#")}">${esc(s.name)}</a>`)
+        .map((s) => `<a href="${esc(s.url || "#")}" rel="noopener noreferrer">${esc(s.name)}</a>`)
         .join("<span>|</span>");
     }
+  }
+
+  function renderRegionalLinks(data) {
+    const bar = document.getElementById("regionalLinksBar");
+    if (!bar) return;
+    const sg = data.spatial_guide || {};
+    const sats = Array.isArray(sg.satellite_cities) ? sg.satellite_cities : [];
+    if (!sats.length) {
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "";
+    bar.innerHTML = `
+      <div class="regional-label">Satellite &amp; Regional Links</div>
+      <div class="regional-links-list">
+        ${sats
+          .map((s) => `<a href="${esc(s.url || "#")}" class="node-link" rel="noopener noreferrer">${esc(s.name)}</a>`)
+          .join("")}
+      </div>`;
   }
 
   function renderAerotropolis(aero) {
@@ -321,7 +346,7 @@
                 return `
                   <div class="anchor-group">
                     <h5>${esc(label)}</h5>
-                    <ul>${arr.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+                    <ul class="anchor-list">${arr.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
                   </div>`;
               })
               .join("");
@@ -405,18 +430,10 @@
     const body = document.getElementById("spatialGuideBody");
     if (!body) return;
 
-    const sats = Array.isArray(sg.satellite_cities) ? sg.satellite_cities : [];
-    const satHtml = sats.length
-      ? `<p class="section-intro"><strong>Satellite &amp; Regional Links:</strong> ${sats
-          .map((s) => `<a href="${esc(s.url || "#")}" class="node-link">${esc(s.name)}</a>`)
-          .join(" • ")}</p>`
-      : "";
-
     const content = [
       renderAerotropolis(sg.aerotropolis),
       renderZones(sg.zones),
-      renderZoneFinal(sg.zone_final),
-      satHtml
+      renderZoneFinal(sg.zone_final)
     ]
       .filter(Boolean)
       .join("");
@@ -750,7 +767,11 @@
       const obs = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            dlBar.classList.toggle("hidden-bar", entry.isIntersecting);
+            if (entry.isIntersecting) {
+              dlBar.classList.add("hidden-bar");
+            } else if (dlBar.dataset.hasPdf === "1") {
+              dlBar.classList.remove("hidden-bar");
+            }
           });
         },
         { threshold: 0.05 }
@@ -768,11 +789,17 @@
         return res.json();
       })
       .then((data) => {
+        const dlBar = document.getElementById("downloadBar");
+        const pdfUrl = data && data.meta && data.meta.pdf_download_url;
+        if (dlBar) {
+          dlBar.dataset.hasPdf = hasValue(pdfUrl) && pdfUrl !== "#" ? "1" : "0";
+        }
         renderMetaAndKpis(data);
-        renderSpatialGuide(data);
+        renderRegionalLinks(data);
         renderGateways(data);
         renderInterchanges(data);
         renderBlueprint(data);
+        renderSpatialGuide(data);
       })
       .catch((err) => {
         const heading = document.getElementById("cityHeading");
