@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign Editorial CSS Engine
-   Clean typography, zero box-fatigue, fast static rendering.
+   Project Sarvatram — Sovereign Editorial CSS
+   Static left-aligned header, unboxed rhythm, crisp tables, generous spacing.
    ========================================================================== */
 
 :root {
@@ -11,6 +11,7 @@
   --ink-subtle: #64748b;
   --accent: #d63031;
   --border: #e2e8f0;
+  --border-strong: #cbd5e1;
   --surface: #f8fafc;
   --bg: #ffffff;
 }
@@ -25,36 +26,36 @@
 
 body {
   font-family: var(--font-sans);
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--ink);
   background-color: var(--bg);
-  padding-bottom: 72px;
+  padding-bottom: 84px;
   -webkit-font-smoothing: antialiased;
 }
 
 /* --------------------------------------------------------------------------
-   Top Sticky Banner
+   Static, Left-Aligned Banner (Never shrinks on scroll)
    -------------------------------------------------------------------------- */
 .sarvatram-banner {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
   background: #09090b;
   color: #ffffff;
-  padding: 18px 20px;
+  border-bottom: 1px solid #27272a;
+}
+
+.banner-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 28px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px solid #27272a;
-  transition: all 0.2s ease;
-  text-align: center;
+  align-items: flex-start;
+  gap: 4px;
 }
 
 .banner-brand {
-  font-size: 1.9rem;
+  font-size: 1.65rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: #ffffff;
   text-decoration: none;
   text-transform: uppercase;
@@ -62,44 +63,29 @@ body {
 }
 
 .banner-tagline {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: #a1a1aa;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  margin-top: 4px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.sarvatram-banner.narrow {
-  padding: 10px 24px;
-  flex-direction: row;
-  justify-content: space-between;
-  background: rgba(9, 9, 11, 0.94);
-  backdrop-filter: blur(10px);
-}
-
-.sarvatram-banner.narrow .banner-brand {
-  font-size: 1.15rem;
-  letter-spacing: 0.08em;
-}
-
-.sarvatram-banner.narrow .banner-tagline {
-  display: none;
-}
-
 /* --------------------------------------------------------------------------
-   Layout Container, Breadcrumb & Header
+   Main Container, Breadcrumb & Page Title
    -------------------------------------------------------------------------- */
 .container {
-  max-width: 920px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 32px 20px;
+  padding: 40px 28px;
 }
 
 .breadcrumb {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--ink-subtle);
-  margin-bottom: 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .breadcrumb a {
@@ -112,14 +98,18 @@ body {
   text-decoration: underline;
 }
 
+.crumb-sep {
+  color: var(--border-strong);
+}
+
 .city-title-block {
   border-bottom: 2px solid var(--ink);
-  padding-bottom: 14px;
-  margin-bottom: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .city-title-block h1 {
-  font-size: 2.35rem;
+  font-size: 2.5rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--ink);
@@ -127,112 +117,79 @@ body {
 }
 
 .city-meta-sub {
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   color: var(--ink-subtle);
-  margin-top: 6px;
+  margin-top: 8px;
   font-weight: 500;
 }
 
 .city-desc {
-  font-size: 1rem;
+  font-size: 1.02rem;
   color: var(--ink-muted);
-  line-height: 1.65;
-  margin-bottom: 28px;
-  padding-left: 16px;
+  line-height: 1.75;
+  margin-bottom: 36px;
+  padding-left: 18px;
   border-left: 3px solid var(--accent);
+  max-width: 78ch;
 }
 
 .section-intro {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--ink-muted);
-  margin-bottom: 16px;
+  line-height: 1.75;
+  margin-bottom: 20px;
+  max-width: 78ch;
 }
 
 .empty-state {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--ink-subtle);
-  border-top: 1px dashed #cbd5e1;
-  border-bottom: 1px dashed #cbd5e1;
-  padding: 14px 0;
+  border-top: 1px dashed var(--border-strong);
+  border-bottom: 1px dashed var(--border-strong);
+  padding: 16px 0;
 }
 
 /* --------------------------------------------------------------------------
-   Top-Level Guide Parts
+   KPI Strip
    -------------------------------------------------------------------------- */
-.guide-part {
-  margin-top: 40px;
-}
-
-.guide-part:first-of-type {
-  margin-top: 12px;
-}
-
-.part-header {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 18px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--accent);
-}
-
-.part-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.part-title {
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-/* --------------------------------------------------------------------------
-   KPI Strip (Swiss Timetable — Hairline, Unboxed)
-   -------------------------------------------------------------------------- */
-.dashboard-card {
-  padding: 16px 0 24px 0;
+.dashboard-strip {
+  padding: 24px 0 36px 0;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
 }
 
 .section-head {
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink-subtle);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 24px;
 }
 
 .kpi-box {
   border-top: 2px solid var(--ink);
-  padding: 12px 0 4px 0;
+  padding-top: 14px;
 }
 
 .kpi-label {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
   font-weight: 700;
   color: var(--ink-subtle);
   letter-spacing: 0.06em;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .kpi-val {
   font-family: var(--font-mono);
-  font-size: 1.45rem;
+  font-size: 1.55rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -240,22 +197,231 @@ body {
 }
 
 .kpi-sub {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   color: var(--ink-muted);
-  margin-top: 4px;
+  margin-top: 6px;
+  line-height: 1.5;
 }
 
 /* --------------------------------------------------------------------------
-   Collapsible Accordions (Flat, No Heavy Boxes)
+   Spatial Guide Sections & Neighbourhoods
    -------------------------------------------------------------------------- */
-details.section-accordion {
+.spatial-subblock {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 2px solid var(--ink);
+}
+
+.spatial-subblock:first-child {
+  margin-top: 28px;
+  padding-top: 8px;
+  border-top: none;
+}
+
+.spatial-subblock > h2 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  border-left: 4px solid var(--accent);
+  padding-left: 16px;
+  margin-bottom: 10px;
+}
+
+.zone-local {
+  font-size: 0.92rem;
+  color: var(--ink-subtle);
+  padding-left: 20px;
+  margin-bottom: 18px;
+}
+
+.nb-entry {
+  padding: 36px 0;
   border-bottom: 1px solid var(--border);
+}
+
+.nb-entry:last-child {
+  border-bottom: none;
+}
+
+.nb-entry h3 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.nb-local {
+  font-size: 0.88rem;
+  color: var(--ink-subtle);
+  margin-bottom: 14px;
+}
+
+.nb-summary {
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+  line-height: 1.75;
+  margin-bottom: 24px;
+  max-width: 78ch;
+}
+
+.sub-heading {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 28px 0 12px 0;
+}
+
+/* Metrics grid (clean hairline spacing, no cramped boxes) */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px 36px;
+  padding: 18px 0 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.metric-item {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.metric-key {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+/* Dedicated Civic Anchors (Government, Education, Healthcare, Heritage) */
+.anchors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px 32px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.anchor-group h5 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.anchor-group ul {
+  list-style: none;
+  padding: 0;
+}
+
+.anchor-group li {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
   margin-bottom: 6px;
 }
 
+/* Lightweight shaded block for Airport Terminal / GTC stacks */
+.editorial-block {
+  background: var(--surface);
+  border-left: 3px solid var(--ink);
+  padding: 18px 22px;
+  margin: 18px 0;
+}
+
+.editorial-block-title {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.editorial-block .metric-item {
+  margin-bottom: 8px;
+}
+
+.editorial-block .metric-item:last-child {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Tables (Business Zones, Business Clusters, Interchanges, Blueprint)
+   -------------------------------------------------------------------------- */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 12px 0 28px 0;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+  line-height: 1.6;
+}
+
+table.data-table th {
+  color: var(--ink);
+  background: var(--surface);
+  padding: 12px 14px;
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+table.data-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--ink-muted);
+}
+
+table.data-table td strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+table.data-table tbody tr:hover {
+  background-color: var(--surface);
+}
+
+/* --------------------------------------------------------------------------
+   Collapsible Transit Reference Drawers
+   -------------------------------------------------------------------------- */
+.reference-drawers {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+
+details.section-accordion {
+  border-bottom: 1px solid var(--border);
+}
+
 details.section-accordion summary {
-  padding: 18px 4px;
-  font-size: 1.12rem;
+  padding: 20px 0;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: -0.015em;
   color: var(--ink);
@@ -264,7 +430,7 @@ details.section-accordion summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   user-select: none;
 }
 
@@ -279,11 +445,11 @@ details.section-accordion summary:hover {
 .summary-title-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .summary-hint {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: var(--ink-subtle);
 }
@@ -291,10 +457,10 @@ details.section-accordion summary:hover {
 .summary-pill {
   font-family: var(--font-mono);
   color: var(--ink-muted);
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   font-size: 0.68rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -316,30 +482,30 @@ details.section-accordion:not([open]) .summary-pill::before {
 }
 
 .accordion-body {
-  padding: 8px 0 28px 0;
+  padding: 8px 0 32px 0;
 }
 
 /* --------------------------------------------------------------------------
-   Search & Status Filter Toolbar
+   Filters, Tabs, Badges & Links
    -------------------------------------------------------------------------- */
 .filter-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
-  padding: 10px 0;
+  margin-bottom: 18px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--border);
 }
 
 .search-input {
-  flex: 1 1 240px;
-  padding: 8px 12px;
-  border: 1px solid #cbd5e1;
+  flex: 1 1 260px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
   font-family: var(--font-sans);
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   color: var(--ink);
   background: var(--surface);
   outline: none;
@@ -358,11 +524,11 @@ details.section-accordion:not([open]) .summary-pill::before {
 
 .filter-pill {
   background: transparent;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   color: var(--ink-muted);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   cursor: pointer;
   text-transform: uppercase;
@@ -375,15 +541,12 @@ details.section-accordion:not([open]) .summary-pill::before {
   border-color: var(--ink);
 }
 
-/* --------------------------------------------------------------------------
-   Sub-Tabs Navigation (Clean Underline Style)
-   -------------------------------------------------------------------------- */
 .tab-nav {
   display: flex;
-  gap: 18px;
+  gap: 20px;
   overflow-x: auto;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
   scrollbar-width: none;
 }
 
@@ -397,12 +560,11 @@ details.section-accordion:not([open]) .summary-pill::before {
   border-bottom: 2px solid transparent;
   color: var(--ink-subtle);
   font-family: var(--font-sans);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 600;
   padding: 10px 2px;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .tab-btn:hover {
@@ -423,23 +585,20 @@ details.section-accordion:not([open]) .summary-pill::before {
   display: block;
 }
 
-/* --------------------------------------------------------------------------
-   Gateways, Elevation Stacks & Tables
-   -------------------------------------------------------------------------- */
 .gateway-card {
-  padding: 8px 0 18px 0;
+  padding: 8px 0 20px 0;
 }
 
 .gateway-card h3 {
-  font-size: 1.25rem;
+  font-size: 1.28rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .gateway-meta {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--ink-muted);
   margin-bottom: 16px;
 }
@@ -448,11 +607,11 @@ details.section-accordion:not([open]) .summary-pill::before {
 .drawer-stack-box {
   background: #0f172a;
   color: #f1f5f9;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: 6px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.6;
+  font-size: 0.8rem;
+  line-height: 1.65;
   overflow-x: auto;
   white-space: pre-wrap;
   border-left: 3px solid var(--accent);
@@ -462,58 +621,25 @@ details.section-accordion:not([open]) .summary-pill::before {
   color: #fca5a5;
   font-weight: 700;
   display: block;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .drawer-wing-title:first-child {
   margin-top: 0;
 }
 
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  margin: 12px 0 24px 0;
-}
-
-table.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.84rem;
-  text-align: left;
-}
-
-table.data-table th {
-  color: var(--ink-subtle);
-  padding: 10px 10px 10px 0;
-  font-weight: 700;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border-bottom: 2px solid var(--ink);
-}
-
-table.data-table td {
-  padding: 12px 10px 12px 0;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-table.data-table tbody tr:hover {
-  background-color: var(--surface);
-}
-
 .inline-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
 .badge {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -525,9 +651,6 @@ table.data-table tbody tr:hover {
 .badge-pln { background: #f1f5f9; color: #334155; }
 .badge-rec { background: #fee2e2; color: #991b1b; }
 
-/* --------------------------------------------------------------------------
-   Cross-Links, Highlight & Stack Drawers
-   -------------------------------------------------------------------------- */
 .node-link {
   color: var(--ink);
   text-decoration: none;
@@ -566,10 +689,10 @@ table.data-table tbody tr:hover {
   margin-top: 6px;
   background: var(--surface);
   color: var(--ink-muted);
-  border: 1px solid #cbd5e1;
-  font-size: 0.66rem;
+  border: 1px solid var(--border-strong);
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 4px;
   cursor: pointer;
   font-family: var(--font-mono);
@@ -591,122 +714,50 @@ tr.stack-drawer-row.open {
 }
 
 /* --------------------------------------------------------------------------
-   Spatial Guide — Editorial Unboxed Layout (Mumbai.html Spirit)
+   Footer, PDF Bar & Back to Top
    -------------------------------------------------------------------------- */
-.spatial-subblock {
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 2px solid var(--border);
-}
-
-.spatial-subblock > h3 {
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--accent);
-  border-left: 4px solid var(--accent);
-  padding-left: 14px;
-  margin-bottom: 6px;
-}
-
-.nb-entry {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.nb-entry:last-child {
-  border-bottom: none;
-}
-
-.nb-entry h4 {
-  font-size: 1.12rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  margin-bottom: 2px;
-}
-
-.nb-local {
+footer.sarvatram-footer {
+  text-align: left;
   font-size: 0.84rem;
   color: var(--ink-subtle);
-  margin-bottom: 10px;
+  line-height: 1.8;
+  margin-top: 56px;
+  padding: 28px 0;
+  border-top: 1px solid var(--border);
 }
 
-.nb-summary {
-  font-size: 0.92rem;
-  color: var(--ink-muted);
-  margin-bottom: 14px;
-}
-
-.editorial-block {
-  background: var(--surface);
-  border-left: 3px solid #2980b9;
-  padding: 16px 18px;
-  margin: 14px 0;
-}
-
-.editorial-block-title {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
+.footer-copy {
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #2980b9;
-  margin-bottom: 10px;
+  letter-spacing: 0.04em;
 }
 
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px 24px;
+.footer-links {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.metric-item {
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--ink);
+.footer-links a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
 }
 
-.metric-key {
-  font-weight: 700;
-  color: var(--ink);
-  margin-right: 4px;
-}
-
-.nb-meta-list {
-  margin-top: 12px;
-  font-size: 0.84rem;
-  color: var(--ink-muted);
-}
-
-.nb-meta-list ul {
-  margin: 6px 0 0 18px;
-}
-
-.nb-meta-list li {
-  margin-bottom: 4px;
-}
-
-.nb-meta-list p {
-  margin-top: 6px;
-}
-
-/* --------------------------------------------------------------------------
-   Sticky PDF Bar, Back to Top & Footer
-   -------------------------------------------------------------------------- */
 .sticky-download-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(9, 9, 11, 0.95);
+  background: rgba(9, 9, 11, 0.96);
   backdrop-filter: blur(10px);
   color: #ffffff;
-  padding: 10px 20px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 18px;
   z-index: 999;
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
@@ -718,7 +769,7 @@ tr.stack-drawer-row.open {
 }
 
 .download-title {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
 }
 
@@ -736,8 +787,8 @@ tr.stack-drawer-row.open {
 
 .back-to-top {
   position: fixed;
-  bottom: 58px;
-  right: 20px;
+  bottom: 64px;
+  right: 24px;
   background: var(--ink);
   color: #ffffff;
   border: 1px solid #334155;
@@ -757,34 +808,11 @@ tr.stack-drawer-row.open {
   pointer-events: auto;
 }
 
-footer.sarvatram-footer {
-  text-align: center;
-  font-size: 0.84rem;
-  color: var(--ink-subtle);
-  line-height: 1.8;
-  margin-top: 48px;
-  padding: 28px 0;
-  border-top: 1px solid var(--border);
-}
-
-.footer-links {
-  margin-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.footer-links a {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-@media (max-width: 600px) {
-  .banner-brand { font-size: 1.5rem; }
-  .sarvatram-banner.narrow .banner-brand { font-size: 1.05rem; }
-  .city-title-block h1 { font-size: 1.75rem; }
-  .summary-pill { font-size: 0.62rem; padding: 3px 8px; }
-  .metrics-grid { grid-template-columns: 1fr; }
+@media (max-width: 640px) {
+  .banner-inner { padding: 16px 20px; }
+  .banner-brand { font-size: 1.35rem; }
+  .container { padding: 28px 20px; }
+  .city-title-block h1 { font-size: 1.85rem; }
+  .metrics-grid,
+  .anchors-grid { grid-template-columns: 1fr; }
 }
