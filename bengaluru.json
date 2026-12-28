@@ -3,10 +3,8 @@
     "city_id": "bengaluru",
     "city_name": "Bengaluru",
     "local_name": "ಬೆಂಗಳೂರು",
-    "admin_division": "Karnataka (Bengaluru Metropolitan Region — BMR)",
     "country": "India",
-    "tier": "Tier-1 Megacity / Global IT, Aerospace & Deep-Tech Capital",
-    "spatial_matrix": "2050+ Polycentric Aerotropolis, 9-Zone Urban & Regional Matrix (159 Neighbourhoods)",
+    "spatial_matrix": "Bengaluru's spatial logic is built on radial layers, moving from a historic administrative, judicial, and traditional trade core outward into a high-velocity \"Silicon Heart\" of Global Capability Centers and deep-tech innovation hubs. Structured systematically around worker arrivals, it traces the physical path from gateway transportation portals straight into the city's primary economic engines. Sovereign financial institutions, civic secretariats, and heritage bazaars anchor the inner spine while aerospace, hardware, and enterprise corridors drive metropolitan scale across the outer rings.",
     "pdf_download_url": "/assets/pdf/bengaluru-2050-spatial-transit-guide.pdf",
     "sibling_cities": [
       { "name": "Chennai", "url": "/cities/chennai.html" },
