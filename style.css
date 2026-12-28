@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign Editorial CSS
-   Static left-aligned header, unboxed rhythm, crisp tables, generous spacing.
+   Project Sarvatram — Sovereign Editorial CSS (v1.0 Frozen)
+   Static left-aligned header, unboxed rhythm, crisp tables, vertical lists.
    ========================================================================== */
 
 :root {
@@ -116,13 +116,6 @@ body {
   line-height: 1.15;
 }
 
-.city-meta-sub {
-  font-size: 0.92rem;
-  color: var(--ink-subtle);
-  margin-top: 8px;
-  font-weight: 500;
-}
-
 .city-desc {
   font-size: 1.02rem;
   color: var(--ink-muted);
@@ -150,11 +143,10 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   KPI Strip
+   KPI Strip & Satellite / Regional Links Strip
    -------------------------------------------------------------------------- */
 .dashboard-strip {
-  padding: 24px 0 36px 0;
-  margin-bottom: 16px;
+  padding: 24px 0 32px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -203,6 +195,115 @@ body {
   line-height: 1.5;
 }
 
+.regional-strip {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.regional-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.regional-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.regional-links-list a,
+.regional-links-list span {
+  font-size: 0.94rem;
+}
+
+/* --------------------------------------------------------------------------
+   Collapsible Transit Reference Drawers (Above Spatial Guide)
+   -------------------------------------------------------------------------- */
+.reference-drawers {
+  margin-top: 12px;
+  margin-bottom: 44px;
+  border-bottom: 2px solid var(--ink);
+}
+
+details.section-accordion {
+  border-bottom: 1px solid var(--border);
+}
+
+details.section-accordion:last-child {
+  border-bottom: none;
+}
+
+details.section-accordion summary {
+  padding: 20px 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  user-select: none;
+}
+
+details.section-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+details.section-accordion summary:hover {
+  color: var(--accent);
+}
+
+.summary-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.summary-hint {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-subtle);
+}
+
+.summary-pill {
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+  border: 1px solid var(--border-strong);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+details.section-accordion summary:hover .summary-pill {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+details.section-accordion[open] .summary-pill::before {
+  content: "CLOSE";
+}
+
+details.section-accordion:not([open]) .summary-pill::before {
+  content: "EXPLORE";
+}
+
+.accordion-body {
+  padding: 8px 0 32px 0;
+}
+
 /* --------------------------------------------------------------------------
    Spatial Guide Sections & Neighbourhoods
    -------------------------------------------------------------------------- */
@@ -213,8 +314,8 @@ body {
 }
 
 .spatial-subblock:first-child {
-  margin-top: 28px;
-  padding-top: 8px;
+  margin-top: 16px;
+  padding-top: 0;
   border-top: none;
 }
 
@@ -225,14 +326,7 @@ body {
   color: var(--ink);
   border-left: 4px solid var(--accent);
   padding-left: 16px;
-  margin-bottom: 10px;
-}
-
-.zone-local {
-  font-size: 0.92rem;
-  color: var(--ink-subtle);
-  padding-left: 20px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .nb-entry {
@@ -249,13 +343,12 @@ body {
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .nb-local {
   font-size: 0.88rem;
   color: var(--ink-subtle);
-  margin-bottom: 14px;
 }
 
 .nb-summary {
@@ -276,7 +369,7 @@ body {
   margin: 28px 0 12px 0;
 }
 
-/* Metrics grid (clean hairline spacing, no cramped boxes) */
+/* Metrics stacked cleanly */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -301,12 +394,12 @@ body {
   margin-bottom: 2px;
 }
 
-/* Dedicated Civic Anchors (Government, Education, Healthcare, Heritage) */
+/* Dedicated Civic Anchors (strictly vertical lists, one below the other) */
 .anchors-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 24px 32px;
-  padding-top: 12px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 
@@ -317,21 +410,22 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--border);
 }
 
-.anchor-group ul {
+.anchor-list {
   list-style: none;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.anchor-group li {
-  font-size: 0.86rem;
-  line-height: 1.6;
+.anchor-list li {
+  font-size: 0.88rem;
+  line-height: 1.55;
   color: var(--ink-muted);
-  margin-bottom: 6px;
 }
 
 /* Unified Aerotropolis Campus Container & Spatial Stacking Matrix */
@@ -360,7 +454,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 }
 
 .stack-layer {
@@ -459,83 +553,10 @@ table.data-table tbody tr:hover {
   background-color: var(--surface);
 }
 
-/* --------------------------------------------------------------------------
-   Collapsible Transit Reference Drawers
-   -------------------------------------------------------------------------- */
-.reference-drawers {
-  margin-top: 48px;
-  padding-top: 16px;
-  border-top: 2px solid var(--ink);
-}
-
-details.section-accordion {
-  border-bottom: 1px solid var(--border);
-}
-
-details.section-accordion summary {
-  padding: 20px 0;
-  font-size: 1.18rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  user-select: none;
-}
-
-details.section-accordion summary::-webkit-details-marker {
-  display: none;
-}
-
-details.section-accordion summary:hover {
-  color: var(--accent);
-}
-
-.summary-title-group {
+.cell-stack {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-
-.summary-hint {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--ink-subtle);
-}
-
-.summary-pill {
-  font-family: var(--font-mono);
-  color: var(--ink-muted);
-  border: 1px solid var(--border-strong);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 5px 12px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-}
-
-details.section-accordion summary:hover .summary-pill {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-}
-
-details.section-accordion[open] .summary-pill::before {
-  content: "CLOSE";
-}
-
-details.section-accordion:not([open]) .summary-pill::before {
-  content: "EXPLORE";
-}
-
-.accordion-body {
-  padding: 8px 0 32px 0;
+  gap: 4px;
 }
 
 /* --------------------------------------------------------------------------
@@ -717,6 +738,7 @@ details.section-accordion:not([open]) .summary-pill::before {
   padding: 0;
   font-size: inherit;
   font-family: inherit;
+  width: fit-content;
 }
 
 .node-link:hover {
@@ -735,6 +757,7 @@ details.section-accordion:not([open]) .summary-pill::before {
 
 .highlight-pulse {
   animation: nodeFlash 2.2s ease-out forwards;
+  scroll-margin-top: 32px;
 }
 
 .stack-btn {
