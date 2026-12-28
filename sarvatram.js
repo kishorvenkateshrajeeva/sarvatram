@@ -50,12 +50,24 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
+  function formatDualName(en, local) {
+    return hasValue(local) ? `${esc(en)} / ${esc(local)}` : esc(en);
+  }
+
   function statusClass(statusText) {
     const s = String(statusText || "").toUpperCase();
     if (s.includes("OPERATIONAL")) return "badge-op";
     if (s.includes("UNDER CONSTRUCTION")) return "badge-uc";
     if (s.includes("RECOMMENDED")) return "badge-rec";
     return "badge-pln";
+  }
+
+  function stackLayerClass(levelText) {
+    const s = String(levelText || "").toUpperCase();
+    if (s.includes("+") || s.includes("ELEVATED") || s.includes("ROOF") || s.includes("AIR")) return "elevated";
+    if (s.includes("-2") || s.includes("-3") || s.includes("DEEP") || s.includes("SUBTERRANEAN")) return "deep";
+    if (s.includes("-1") || s.includes("SUB-SURFACE") || s.includes("SUBSURFACE")) return "subsurface";
+    return "surface";
   }
 
   function renderBadges(statuses) {
@@ -110,19 +122,13 @@
   function renderMetaAndKpis(data) {
     const meta = data.meta || {};
     const cityName = meta.city_name || "City";
-    const localName = meta.local_name ? ` / ${meta.local_name}` : "";
 
     document.title = `Sarvatram — ${cityName} Spatial & Transit Blueprint`;
     const crumbCity = document.getElementById("crumbCity");
     if (crumbCity) crumbCity.textContent = cityName;
 
     const heading = document.getElementById("cityHeading");
-    if (heading) heading.textContent = `${cityName}${localName}`;
-
-    const metaSub = document.getElementById("cityMetaSub");
-    if (metaSub) {
-      metaSub.textContent = [meta.admin_division, meta.tier].filter(hasValue).join(" • ");
-    }
+    if (heading) heading.textContent = formatDualName(cityName, meta.local_name);
 
     const desc = document.getElementById("cityDesc");
     if (desc) desc.textContent = meta.spatial_matrix || "";
@@ -170,30 +176,53 @@
 
     const divsHtml = divs
       .map((d) => {
-        const terms = (d.terminals || [])
-          .map(
-            (t) => `
-            <div class="editorial-block">
-              <div class="editorial-block-title">${esc(t.name)}${t.status ? ` &bull; ${esc(t.status)}` : ""}</div>
-              ${hasValue(t.specs) ? `<p class="nb-summary" style="margin-bottom:12px;">${esc(t.specs)}</p>` : ""}
-              ${(t.levels || [])
-                .map(
-                  (l) =>
-                    `<p class="metric-item"><strong style="color:#0f172a;">${esc(l.level)}:</strong> ${esc(l.functions)} ${l.status ? `<span class="badge ${statusClass(l.status)}">${esc(l.status)}</span>` : ""}</p>`
-                )
-                .join("")}
-            </div>`
-          )
+        const termsHtml = (d.terminals || [])
+          .map((t) => {
+            const levels = (t.levels || [])
+              .map((l) => {
+                const cls = stackLayerClass(l.level);
+                return `
+                  <div class="stack-layer ${cls}">
+                    <div class="layer-tag ${cls}">${esc(l.level)}</div>
+                    <div class="mode-item">
+                      <div>
+                        <div class="mode-name">${esc(t.name)}</div>
+                        <div class="mode-details">${esc(l.functions)}</div>
+                      </div>
+                      ${l.status ? `<span class="badge ${statusClass(l.status)}">${esc(l.status)}</span>` : ""}
+                    </div>
+                  </div>`;
+              })
+              .join("");
+
+            return `
+              <div class="sub-heading">${esc(t.name)}${t.status ? ` &bull; ${esc(t.status)}` : ""}</div>
+              ${hasValue(t.specs) ? `<p class="section-intro" style="margin-bottom:12px;">${esc(t.specs)}</p>` : ""}
+              ${levels}`;
+          })
           .join("");
 
-        const gtc = (d.gtc_stack || [])
-          .map(
-            (g) =>
-              `<p class="metric-item"><strong style="color:#0f172a;">${esc(g.level)} (${esc(g.elevation)}):</strong> ${esc((g.modes || []).join(" • "))} ${g.status ? `<span class="badge ${statusClass(g.status)}">${esc(g.status)}</span>` : ""}</p>`
-          )
+        const gtcItems = (d.gtc_stack || [])
+          .map((g) => {
+            const cls = stackLayerClass(`${g.level} ${g.elevation}`);
+            return `
+              <div class="stack-layer ${cls}">
+                <div class="layer-tag ${cls}">${esc(g.level)}${hasValue(g.elevation) ? ` &bull; ${esc(g.elevation)}` : ""}</div>
+                <div class="mode-item">
+                  <div>
+                    <div class="mode-name">${esc((g.modes || []).join(" • "))}</div>
+                  </div>
+                  ${g.status ? `<span class="badge ${statusClass(g.status)}">${esc(g.status)}</span>` : ""}
+                </div>
+              </div>`;
+          })
           .join("");
 
-        const corridors = (d.corridors || [])
+        const gtcHtml = gtcItems
+          ? `<div class="sub-heading">6-Tier Ground Transportation Center (GTC)</div>${gtcItems}`
+          : "";
+
+        const corridorsHtml = (d.corridors || [])
           .map((c) => {
             const rows = (c.precincts || [])
               .map(
@@ -226,22 +255,20 @@
           .join("");
 
         return `
-          <article class="nb-entry" id="${esc(d.division_id || "")}">
-            <h3>${esc(d.name)} ${hasValue(d.iata_icao) ? `(${esc(d.iata_icao)})` : ""}</h3>
-            ${hasValue(d.local_name) ? `<div class="nb-local">${esc(d.local_name)}</div>` : ""}
-            ${terms}
-            ${gtc ? `<div class="editorial-block"><div class="editorial-block-title">Ground Transportation Center (GTC) Stack</div>${gtc}</div>` : ""}
-            ${corridors}
-          </article>`;
+          <div class="campus-division" id="${esc(d.division_id || "")}">
+            <h3>${formatDualName(d.name, d.local_name)}${hasValue(d.iata_icao) ? ` (${esc(d.iata_icao)})` : ""}</h3>
+            ${termsHtml}
+            ${gtcHtml}
+            ${corridorsHtml}
+          </div>`;
       })
       .join("");
 
     return `
       <div class="spatial-subblock" id="aerotropolis">
-        <h2>${esc(aero.name || "Aerotropolis")}</h2>
-        ${hasValue(aero.local_name) ? `<div class="zone-local">${esc(aero.local_name)}</div>` : ""}
+        <h2>${formatDualName(aero.name || "Aerotropolis", aero.local_name)}</h2>
         ${hasValue(aero.overview) ? `<p class="section-intro">${esc(aero.overview)}</p>` : ""}
-        ${divsHtml}
+        <div class="campus-card">${divsHtml}</div>
       </div>`;
   }
 
@@ -307,8 +334,7 @@
 
             return `
               <article class="nb-entry" id="${esc(nb.nb_id || "")}">
-                <h3>${esc(nb.name)}</h3>
-                ${hasValue(nb.local_name) ? `<div class="nb-local">${esc(nb.local_name)}</div>` : ""}
+                <h3>${formatDualName(nb.name, nb.local_name)}</h3>
                 <p class="nb-summary">${esc(nb.summary || "")}</p>
                 ${metricsHtml ? `<div class="sub-heading">Ward Metrics</div><div class="metrics-grid">${metricsHtml}</div>` : ""}
                 ${clusterTable}
@@ -319,8 +345,7 @@
 
         return `
           <div class="spatial-subblock" id="${esc(z.zone_id || "")}">
-            <h2>${esc(z.name)}</h2>
-            ${hasValue(z.local_name) ? `<div class="zone-local">${esc(z.local_name)}</div>` : ""}
+            <h2>${formatDualName(z.name, z.local_name)}</h2>
             ${nbs || `<p class="empty-state">No neighbourhoods in this zone yet.</p>`}
           </div>`;
       })
@@ -361,8 +386,7 @@
 
         return `
           <article class="nb-entry" id="${esc(d.division_id || "")}">
-            <h3>${esc(d.name)} ${hasValue(d.un_locode) ? `(${esc(d.un_locode)})` : ""}</h3>
-            ${hasValue(d.local_name) ? `<div class="nb-local">${esc(d.local_name)}</div>` : ""}
+            <h3>${formatDualName(d.name, d.local_name)}${hasValue(d.un_locode) ? ` (${esc(d.un_locode)})` : ""}</h3>
             ${bzTable}
           </article>`;
       })
@@ -370,7 +394,7 @@
 
     return `
       <div class="spatial-subblock" id="zone_final">
-        <h2>${esc(zf.name || "Port & Maritime Zone")}</h2>
+        <h2>${formatDualName(zf.name || "Port & Maritime Zone", zf.local_name)}</h2>
         ${hasValue(zf.overview) ? `<p class="section-intro">${esc(zf.overview)}</p>` : ""}
         ${divs}
       </div>`;
