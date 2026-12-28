@@ -12,14 +12,18 @@
 <body data-city="bengaluru">
 
   <header class="sarvatram-banner" id="siteBanner">
-    <a href="index.html" class="banner-brand">Sarvatram</a>
-    <span class="banner-tagline">Everywhere, Simplified</span>
+    <div class="banner-inner">
+      <a href="index.html" class="banner-brand">Sarvatram</a>
+      <span class="banner-tagline">Everywhere, Simplified</span>
+    </div>
   </header>
 
   <main class="container">
     <nav class="breadcrumb" id="breadcrumbNav">
-      <a href="index.html">Home</a> &gt;
-      <a href="index.html#cities">Cities</a> &gt;
+      <a href="index.html">Home</a>
+      <span class="crumb-sep">/</span>
+      <a href="index.html#cities">Cities</a>
+      <span class="crumb-sep">/</span>
       <span id="crumbCity">City</span>
     </nav>
 
@@ -28,21 +32,20 @@
       <div class="city-meta-sub" id="cityMetaSub"></div>
     </div>
 
-    <div class="city-desc" id="cityDesc"></div>
+    <p class="city-desc" id="cityDesc"></p>
 
-    <!-- PART 1: TRANSIT GUIDE -->
-    <section class="guide-part" id="part-transit">
-      <div class="part-header">
-        <span class="part-kicker">Part 01</span>
-        <h2 class="part-title">Transit Guide</h2>
-      </div>
+    <!-- Network KPIs -->
+    <section class="dashboard-strip" aria-label="Network Summary">
+      <div class="section-head" id="kpiHeading">Metropolitan Transit Network</div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
 
-      <section class="dashboard-card">
-        <div class="section-head" id="kpiHeading">Metropolitan Transit Network</div>
-        <div class="kpi-grid" id="kpiGrid"></div>
-      </section>
+    <!-- Spatial Guide: Opens straight into BIAL Gateway & Aerotropolis -->
+    <section id="spatialGuideBody" aria-label="Spatial Guide"></section>
 
-      <details class="section-accordion" id="acc-gateways" open>
+    <!-- Transit Reference Drawers -->
+    <section class="reference-drawers" aria-label="Transit Reference">
+      <details class="section-accordion" id="acc-gateways">
         <summary>
           <div class="summary-title-group">
             <span>Transit Gateways</span>
@@ -76,27 +79,8 @@
       </details>
     </section>
 
-    <!-- PART 2: SPATIAL GUIDE -->
-    <section class="guide-part" id="part-spatial">
-      <div class="part-header">
-        <span class="part-kicker">Part 02</span>
-        <h2 class="part-title">Spatial Guide</h2>
-      </div>
-
-      <details class="section-accordion" id="acc-spatial-guide" open>
-        <summary>
-          <div class="summary-title-group">
-            <span>Spatial Guide &amp; Neighbourhoods</span>
-            <span class="summary-hint" id="sgSummaryHint">Aerotropolis • Zones &amp; Neighbourhoods • Port / Final Zone</span>
-          </div>
-          <span class="summary-pill"></span>
-        </summary>
-        <div class="accordion-body" id="spatialGuideBody"></div>
-      </details>
-    </section>
-
     <footer class="sarvatram-footer">
-      <p style="font-weight: 600; text-transform: uppercase;">All Rights Reserved &copy; copyright Kishor Rajeeva</p>
+      <p class="footer-copy">All Rights Reserved &copy; copyright Kishor Rajeeva</p>
       <div class="footer-links" id="siblingLinks"></div>
     </footer>
   </main>
