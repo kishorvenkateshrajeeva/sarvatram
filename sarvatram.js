@@ -6,9 +6,6 @@
 (function () {
   "use strict";
 
-  // Cities that do not have sub-city pages for Satellite & Regional Links
-  const CITIES_WITHOUT_SUBPAGES = new Set(["bengaluru", "hyderabad", "kolkata"]);
-
   const METRIC_LABELS = {
     living_layer: "Living Layer",
     peh_tier: "PEH Tier",
@@ -23,7 +20,6 @@
     flood_resilience: "Flood Resilience"
   };
 
-  // Explicit case-sensitive Civic Anchor labels
   const ANCHOR_LABELS = {
     government: "Government",
     education: "Education",
@@ -159,15 +155,9 @@
     }
   }
 
-  function renderRegionalLinks(data, cityId) {
+  function renderRegionalLinks(data) {
     const bar = document.getElementById("regionalLinksBar");
     if (!bar) return;
-
-    if (CITIES_WITHOUT_SUBPAGES.has(cityId)) {
-      bar.style.display = "none";
-      bar.innerHTML = "";
-      return;
-    }
 
     const sg = data.spatial_guide || {};
     const sats = Array.isArray(sg.satellite_cities)
@@ -436,17 +426,28 @@
     body.innerHTML = content || `<div class="empty-state">No spatial guide data in this dataset.</div>`;
   }
 
+  function getPrimaryGateways(gw) {
+    const allItems = Array.isArray(gw.items) ? gw.items : [];
+    const primaryItems = allItems.filter((item) => {
+      if (!item) return false;
+      if (item.is_primary === false || item.tier_group === "secondary") return false;
+      const tier = String(item.tier || "").toLowerCase();
+      return !tier.includes("secondary") && !tier.includes("feeder");
+    });
+    return primaryItems.length ? primaryItems : allItems.slice(0, 4);
+  }
+
   function renderGateways(data) {
     const gw = data.gateways || {};
     const hint = document.getElementById("gwSummaryHint");
     if (hint) hint.textContent = gw.summary_hint || "";
 
     const body = document.getElementById("gatewaysBody");
-    const items = Array.isArray(gw.items) ? gw.items : [];
+    const items = getPrimaryGateways(gw);
     if (!body) return;
 
     if (!items.length) {
-      body.innerHTML = `<div class="empty-state">No gateway records in this dataset.</div>`;
+      body.innerHTML = `<div class="empty-state">No primary gateway records in this dataset.</div>`;
       return;
     }
 
@@ -454,7 +455,7 @@
       .map(
         (item, idx) => `
         <button type="button" class="gateway-tab-btn tab-btn-item ${idx === 0 ? "active" : ""}" data-tab-target="${esc(item.id)}">
-          <span class="gateway-tab-tier">${esc(item.tier || "Gateway")}</span>
+          <span class="gateway-tab-tier">${esc(item.tier || "Primary Gateway")}</span>
           <span class="gateway-tab-name">${esc(item.tab_label || item.title || item.id)}</span>
           <span class="gateway-tab-cta">View Stack &rarr;</span>
         </button>`
@@ -793,7 +794,7 @@
           dlBar.dataset.hasPdf = hasValue(pdfUrl) && pdfUrl !== "#" ? "1" : "0";
         }
         renderMeta(data);
-        renderRegionalLinks(data, cityId);
+        renderRegionalLinks(data);
         renderGateways(data);
         renderInterchanges(data);
         renderBlueprint(data);
