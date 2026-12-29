@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign Editorial CSS (v1.1 Final)
-   Static left-aligned header, unboxed rhythm, unified campus spine, crisp tables.
+   Project Sarvatram — Sovereign Editorial CSS (v1.2 Broadsheet Ledger)
+   Static left-aligned header, hairline specification ledgers, 5-tier stacks.
    ========================================================================== */
 
 :root {
@@ -43,7 +43,7 @@ body {
 }
 
 .banner-inner {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 20px 28px;
   display: flex;
@@ -74,7 +74,7 @@ body {
    Main Container, Breadcrumb & Page Title
    -------------------------------------------------------------------------- */
 .container {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 40px 28px;
 }
@@ -129,8 +129,8 @@ body {
 .section-intro {
   font-size: 0.96rem;
   color: var(--ink-muted);
-  line-height: 1.75;
-  margin-bottom: 22px;
+  line-height: 1.7;
+  margin-bottom: 18px;
   width: 100%;
 }
 
@@ -143,7 +143,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Satellite / Regional Links Strip (Only shown for cities with sub-pages)
+   Satellite / Regional Links Strip
    -------------------------------------------------------------------------- */
 .regional-strip {
   padding: 20px 0;
@@ -258,7 +258,7 @@ details.section-accordion:not([open]) .summary-pill::before {
 }
 
 /* --------------------------------------------------------------------------
-   Gateway CTA Grid (Shows primary gateways visibly without scrolling)
+   Gateway CTA Grid
    -------------------------------------------------------------------------- */
 .gateway-tab-grid {
   display: grid;
@@ -328,10 +328,10 @@ details.section-accordion:not([open]) .summary-pill::before {
 }
 
 /* --------------------------------------------------------------------------
-   Spatial Guide Sections & Neighbourhoods
+   Broadsheet Specification Ledger Primitives (Zero Boxed Cards)
    -------------------------------------------------------------------------- */
 .spatial-subblock {
-  margin-top: 48px;
+  margin-top: 52px;
   padding-top: 32px;
   border-top: 2px solid var(--ink);
 }
@@ -342,122 +342,36 @@ details.section-accordion:not([open]) .summary-pill::before {
   border-top: none;
 }
 
+.zone-h1,
 .spatial-subblock > h2 {
-  font-size: 1.7rem;
+  font-size: 2rem;
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--ink);
   border-left: 4px solid var(--accent);
   padding-left: 16px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
+  line-height: 1.2;
 }
 
 .nb-entry {
-  padding: 36px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .nb-entry:last-child {
   border-bottom: none;
 }
 
-.nb-entry h3 {
-  font-size: 1.3rem;
+.nb-h2,
+.nb-entry > h3,
+.campus-division > h3 {
+  font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
   margin-bottom: 6px;
-}
-
-.nb-local {
-  font-size: 0.88rem;
-  color: var(--ink-subtle);
-}
-
-.nb-summary {
-  font-size: 0.96rem;
-  color: var(--ink-muted);
-  line-height: 1.75;
-  margin-bottom: 24px;
-  width: 100%;
-}
-
-.sub-heading {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  margin: 28px 0 12px 0;
-}
-
-/* Metrics stacked cleanly */
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 18px 36px;
-  padding: 18px 0 8px 0;
-  border-top: 1px solid var(--border);
-}
-
-.metric-item {
-  font-size: 0.88rem;
-  line-height: 1.65;
-  color: var(--ink-muted);
-}
-
-.metric-key {
-  display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  margin-bottom: 2px;
-}
-
-/* Dedicated Civic Anchors (strictly vertical lists, one below the other) */
-.anchors-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 24px 32px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-
-.anchor-group h5 {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  margin-bottom: 10px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border);
-}
-
-.anchor-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.anchor-list li {
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--ink-muted);
-}
-
-/* Unified Aerotropolis Campus Container & Merged Elevation Spine */
-.campus-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 28px;
-  margin-top: 12px;
+  line-height: 1.25;
 }
 
 .campus-division {
@@ -472,119 +386,223 @@ details.section-accordion:not([open]) .summary-pill::before {
   border-top: none;
 }
 
-.campus-division h3 {
-  font-size: 1.28rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  margin-bottom: 6px;
-}
-
-.campus-meta {
-  font-size: 0.86rem;
+.campus-meta,
+.nb-local {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   color: var(--ink-subtle);
-  margin-bottom: 18px;
+  margin-bottom: 10px;
 }
 
-.elevation-spine {
+.nb-summary {
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+  line-height: 1.7;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.ledger-section {
+  margin-top: 26px;
+}
+
+.ledger-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.ledger-num {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.ledger-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 24px;
+  padding: 12px 14px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.88rem;
+}
+
+.ledger-strip-main {
+  color: var(--ink-muted);
+  flex: 1 1 420px;
+}
+
+.ledger-strip-main strong {
+  color: var(--ink);
+  margin-right: 10px;
+}
+
+/* 5-Tier Elevation Left-Border Color Cues */
+.elev-row-elev-2 { border-left: 4px solid #7c3aed; }
+.elev-row-elev-1 { border-left: 4px solid #6366f1; }
+.elev-row-surf-0 { border-left: 4px solid #0f766e; }
+.elev-row-sub-1  { border-left: 4px solid #16a34a; }
+.elev-row-deep-2 { border-left: 4px solid #2563eb; }
+
+/* Inline Dot Status Indicator (Replaces Boxy Pills in Broadsheet Tables) */
+.status-dot-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.status-dot.op  { background: #16a34a; }
+.status-dot.uc  { background: #d97706; }
+.status-dot.pln { background: #2563eb; }
+.status-dot.rec { background: #dc2626; }
+
+/* Two-Track Ward Metrics (People vs Business) */
+.metrics-two-track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 40px;
+  padding: 16px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.metrics-track-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.metrics-track-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin: 14px 0 28px 0;
+  gap: 10px;
 }
 
-.stack-layer {
-  border-left: 4px solid var(--border-strong);
-  border-top: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  border-radius: 0 6px 6px 0;
-  padding: 12px 16px;
-  background: var(--surface);
+.metric-item {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 10px;
 }
 
-.stack-layer.elevated   { border-left-color: #8b5cf6; }
-.stack-layer.surface    { border-left-color: #0ea5e9; }
-.stack-layer.subsurface { border-left-color: #059669; }
-.stack-layer.deep       { border-left-color: #3b82f6; }
-
-.layer-tag {
+.metric-key {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 6px;
-}
-
-.layer-tag.elevated   { color: #7c3aed; }
-.layer-tag.surface    { color: #0284c7; }
-.layer-tag.subsurface { color: #059669; }
-.layer-tag.deep       { color: #2563eb; }
-
-.mode-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 8px 0;
-  border-top: 1px dashed var(--border);
-}
-
-.mode-item:first-of-type {
-  border-top: none;
+  letter-spacing: 0.04em;
+  color: var(--ink);
   padding-top: 2px;
 }
 
-.mode-name {
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--ink);
+.sub-heading {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 24px 0 10px 0;
 }
 
-.mode-details {
-  font-size: 0.84rem;
-  color: var(--ink-muted);
-  margin-top: 2px;
-}
-
-.campus-precincts-block {
-  padding-top: 20px;
+/* Embedded Anchors (strictly vertical hairline columns) */
+.anchors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px 32px;
+  padding: 16px 0;
   border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.anchor-group h5 {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.anchor-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.anchor-list li {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
 }
 
 /* --------------------------------------------------------------------------
-   Tables (Business Zones, Business Clusters, Interchanges, Blueprint)
+   Hairline Ledger Tables
    -------------------------------------------------------------------------- */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
-  margin: 12px 0 28px 0;
+  margin: 6px 0 16px 0;
 }
 
 table.data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   text-align: left;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 table.data-table th {
   color: var(--ink);
   background: var(--surface);
-  padding: 12px 14px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--border-strong);
   white-space: nowrap;
 }
 
 table.data-table td {
-  padding: 14px;
+  padding: 11px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
   color: var(--ink-muted);
@@ -602,7 +620,23 @@ table.data-table tbody tr:hover {
 .cell-stack {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+}
+
+.elev-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.transfer-cue {
+  display: inline-block;
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-subtle);
 }
 
 /* --------------------------------------------------------------------------
@@ -925,14 +959,19 @@ footer.sarvatram-footer {
   pointer-events: auto;
 }
 
+@media (max-width: 768px) {
+  .metrics-two-track { grid-template-columns: 1fr; }
+  .metric-item { grid-template-columns: 1fr; gap: 2px; }
+}
+
 @media (max-width: 640px) {
   .banner-inner { padding: 16px 20px; }
   .banner-brand { font-size: 1.35rem; }
   .container { padding: 28px 20px; }
   .city-title-block h1 { font-size: 1.85rem; }
+  .zone-h1,
+  .spatial-subblock > h2 { font-size: 1.55rem; }
   .gateway-tab-grid,
-  .metrics-grid,
   .anchors-grid { grid-template-columns: 1fr; }
-  .campus-card { padding: 18px; }
-  .mode-item { flex-direction: column; gap: 6px; }
 }
+Processed and analyzed in code
