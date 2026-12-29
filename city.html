@@ -33,18 +33,12 @@
 
     <p class="city-desc" id="cityDesc"></p>
 
-    <!-- Network KPIs -->
-    <section class="dashboard-strip" aria-label="Network Summary">
-      <div class="section-head" id="kpiHeading">Metropolitan Transit Network</div>
-      <div class="kpi-grid" id="kpiGrid"></div>
-    </section>
+    <!-- Satellite & Regional Links (renders only when sub-city pages exist) -->
+    <section class="regional-strip" id="regionalLinksBar" aria-label="Satellite and Regional Links" style="display: none;"></section>
 
-    <!-- Satellite & Regional Links (pulled above Transit & Spatial Guide) -->
-    <section class="regional-strip" id="regionalLinksBar" aria-label="Satellite and Regional Links"></section>
-
-    <!-- Transit Reference Drawers (pulled above Aerotropolis) -->
+    <!-- Transit Reference Drawers (all collapsed by default) -->
     <section class="reference-drawers" aria-label="Transit Reference">
-      <details class="section-accordion" id="acc-gateways" open>
+      <details class="section-accordion" id="acc-gateways">
         <summary>
           <div class="summary-title-group">
             <span>Transit Gateways</span>
@@ -78,7 +72,7 @@
       </details>
     </section>
 
-    <!-- Spatial Guide: Opens straight into BIAL Gateway & Aerotropolis -->
+    <!-- Spatial Guide: Opens straight into Aerotropolis -->
     <section id="spatialGuideBody" aria-label="Spatial Guide"></section>
 
     <footer class="sarvatram-footer">
