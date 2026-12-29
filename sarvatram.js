@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.1 Final)
-   Reads <city_id>.json matching city-template.json
+   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.2 Final)
+   Broadsheet Specification Ledger: Aerotropolis (01-04), Zones (H1/H2, 01-04),
+   and Port Zone (01-04) with 5-tier elevation ordering and dot statuses.
    ========================================================================== */
 
 (function () {
@@ -8,17 +9,34 @@
 
   const METRIC_LABELS = {
     living_layer: "Living Layer",
-    peh_tier: "PEH Tier",
     transit_velocity: "Transit Velocity",
-    logistics_siding: "Logistics & Siding",
+    peh_tier: "PEH (Primary Employment Hub)",
+    logistics_siding: "Logistics Siding",
     utility_grid: "Utility Grid",
-    density_index: "Density Index",
-    digital: "Digital Backbone",
-    commute_isochrones: "Commute Isochrones",
-    choke_points: "Choke Points",
-    zoning_far: "Zoning & FAR",
-    flood_resilience: "Flood Resilience"
+    density_index: "Retail Density Index",
+    digital: "Digital",
+    commute_isochrones: "Peak Commute Isochrones",
+    choke_points: "Choke Points (Friction Index)",
+    zoning_far: "Zoning & FAR Ceiling",
+    flood_resilience: "Flood & Drainage Resilience"
   };
+
+  const PEOPLE_METRIC_KEYS = [
+    "living_layer",
+    "transit_velocity",
+    "peh_tier",
+    "logistics_siding",
+    "utility_grid",
+    "density_index",
+    "digital"
+  ];
+
+  const BUSINESS_METRIC_KEYS = [
+    "commute_isochrones",
+    "choke_points",
+    "zoning_far",
+    "flood_resilience"
+  ];
 
   const ANCHOR_LABELS = {
     government: "Government",
@@ -61,23 +79,39 @@
     return "badge-pln";
   }
 
+  function statusDotClass(statusText) {
+    const s = String(statusText || "").toUpperCase();
+    if (s.includes("OPERATIONAL")) return "op";
+    if (s.includes("UNDER CONSTRUCTION")) return "uc";
+    if (s.includes("RECOMMENDED")) return "rec";
+    return "pln";
+  }
+
+  function renderStatusDot(statusText) {
+    const s = String(statusText || "").trim();
+    if (!s) return "—";
+    return `<span class="status-dot-wrap"><span class="status-dot ${statusDotClass(s)}"></span>${esc(s)}</span>`;
+  }
+
   function elevationRank(levelText) {
     const s = String(levelText || "").toUpperCase();
-    if (s.includes("+3") || s.includes("ROOF") || s.includes("AIR")) return 0;
-    if (s.includes("+2")) return 1;
-    if (s.includes("+1") || s.includes("ELEVATED")) return 2;
-    if (s.includes(" 0") || s.startsWith("0") || s.includes("SURFACE") || s.includes("AT-GRADE")) return 3;
-    if (s.includes("-1") || s.includes("SUB-SURFACE") || s.includes("SUBSURFACE")) return 4;
-    if (s.includes("-2") || s.includes("DEEP") || s.includes("SUBTERRANEAN")) return 5;
+    if (s.includes("+2") || s.includes("+3") || s.includes("ROOF") || s.includes("SKYDECK")) return 1;
+    if (s.includes("+1")) return 2;
+    if (s.includes(" 0") || s.startsWith("0") || s.includes("SURFACE") || s.includes("AT-GRADE") || s.includes("DOCKSIDE")) return 3;
+    if (s.includes("-1") || s.includes("SUB-SURFACE") || s.includes("SUBSURFACE") || s.includes("RAIL LEVEL")) return 4;
+    if (s.includes("-2") || s.includes("-3") || s.includes("DEEP") || s.includes("MARINE")) return 5;
+    if (s.includes("ELEVATED")) return 2;
     return 6;
   }
 
-  function stackLayerClass(levelText) {
-    const s = String(levelText || "").toUpperCase();
-    if (s.includes("+") || s.includes("ELEVATED") || s.includes("ROOF") || s.includes("AIR")) return "elevated";
-    if (s.includes("-2") || s.includes("-3") || s.includes("DEEP") || s.includes("SUBTERRANEAN")) return "deep";
-    if (s.includes("-1") || s.includes("SUB-SURFACE") || s.includes("SUBSURFACE")) return "subsurface";
-    return "surface";
+  function elevationRowClass(levelText) {
+    const r = elevationRank(levelText);
+    if (r === 1) return "elev-row-elev-2";
+    if (r === 2) return "elev-row-elev-1";
+    if (r === 3) return "elev-row-surf-0";
+    if (r === 4) return "elev-row-sub-1";
+    if (r === 5) return "elev-row-deep-2";
+    return "";
   }
 
   function renderBadges(statuses) {
@@ -196,113 +230,33 @@
       </div>`;
   }
 
-  function buildUnifiedElevationSpine(division) {
-    const buckets = new Map();
+  function renderElevationLedger(numLabel, title, rows, modeColLabel) {
+    if (!Array.isArray(rows) || !rows.length) return "";
+    const sorted = [...rows].sort((a, b) => elevationRank(a.level) - elevationRank(b.level));
 
-    function addEntry(levelLabel, item) {
-      const key = String(levelLabel || "Surface").trim();
-      if (!buckets.has(key)) {
-        buckets.set(key, {
-          level: key,
-          rank: elevationRank(key),
-          items: []
-        });
-      }
-      buckets.get(key).items.push(item);
-    }
-
-    (division.terminals || []).forEach((t) => {
-      (t.levels || []).forEach((l) => {
-        addEntry(l.level, {
-          name: t.name,
-          details: l.functions,
-          status: l.status
-        });
-      });
-    });
-
-    (division.gtc_stack || []).forEach((g) => {
-      const label = hasValue(g.elevation) ? `${g.level} • ${g.elevation}` : g.level;
-      addEntry(label, {
-        name: "Ground Transportation Center (GTC)",
-        details: (g.modes || []).join(" • "),
-        status: g.status
-      });
-    });
-
-    const sorted = Array.from(buckets.values()).sort((a, b) => a.rank - b.rank);
-    if (!sorted.length) return "";
-
-    const layersHtml = sorted
-      .map((b) => {
-        const cls = stackLayerClass(b.level);
-        const rows = b.items
-          .map(
-            (it) => `
-            <div class="mode-item">
-              <div>
-                <div class="mode-name">${esc(it.name)}</div>
-                ${hasValue(it.details) ? `<div class="mode-details">${esc(it.details)}</div>` : ""}
-              </div>
-              ${it.status ? `<span class="badge ${statusClass(it.status)}">${esc(it.status)}</span>` : ""}
-            </div>`
-          )
-          .join("");
-
+    const bodyHtml = sorted
+      .map((r) => {
+        const transferText = hasValue(r.transfer)
+          ? `<span class="transfer-cue">&bull; ${esc(r.transfer)}</span>`
+          : "";
         return `
-          <div class="stack-layer ${cls}">
-            <div class="layer-tag ${cls}">${esc(b.level)}</div>
-            ${rows}
-          </div>`;
+          <tr class="${elevationRowClass(r.level)}">
+            <td><span class="elev-label">${esc(r.level)}</span></td>
+            <td>${esc(r.description || "")}${transferText}</td>
+            <td>${renderStatusDot(r.status)}</td>
+          </tr>`;
       })
       .join("");
 
-    return `<div class="elevation-spine">${layersHtml}</div>`;
-  }
-
-  function buildConsolidatedPrecinctsTable(division) {
-    const corridors = Array.isArray(division.corridors) ? division.corridors : [];
-    const flatRows = [];
-
-    corridors.forEach((c) => {
-      (c.precincts || []).forEach((p) => {
-        flatRows.push({
-          precinct: p.name,
-          localName: p.local_name,
-          corridor: c.corridor_name,
-          sector: p.sector || "—",
-          anchors: Array.isArray(p.anchors) ? p.anchors : [],
-          status: p.status
-        });
-      });
-    });
-
-    if (!flatRows.length) return "";
-
-    const bodyHtml = flatRows
-      .map(
-        (r) => `
-        <tr>
-          <td><strong>${esc(r.precinct)}</strong>${hasValue(r.localName) ? `<div class="nb-local" style="margin:2px 0 0 0;">${esc(r.localName)}</div>` : ""}</td>
-          <td>${esc(r.corridor || "—")}</td>
-          <td>${esc(r.sector)}</td>
-          <td>${renderStackList(r.anchors)}</td>
-          <td>${r.status ? `<span class="badge ${statusClass(r.status)}">${esc(r.status)}</span>` : "—"}</td>
-        </tr>`
-      )
-      .join("");
-
     return `
-      <div class="campus-precincts-block">
-        <div class="sub-heading">Aerotropolis Business &amp; Industrial Precincts</div>
+      <div class="ledger-section">
+        <div class="ledger-heading"><span class="ledger-num">${esc(numLabel)}</span><span>${esc(title)}</span></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Precinct</th>
-                <th>Corridor</th>
-                <th>Sector</th>
-                <th>Anchors</th>
+                <th>Elevation</th>
+                <th>${esc(modeColLabel || "Transit Mode & Intermodal Infrastructure")}</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -312,33 +266,182 @@
       </div>`;
   }
 
+  /* ==========================================================================
+     AEROTROPOLIS (Broadsheet Specification Ledger: Sections 01 - 04)
+     ========================================================================== */
   function renderAerotropolis(aero) {
     if (!hasValue(aero)) return "";
     const divs = Array.isArray(aero.divisions) ? aero.divisions : [];
 
     const divsHtml = divs
       .map((d) => {
-        const metaParts = [
-          hasValue(d.iata_icao) ? d.iata_icao : "",
-          hasValue(d.specs) ? d.specs : ""
-        ].filter(Boolean);
+        const metaParts = [hasValue(d.iata_icao) ? d.iata_icao : "", hasValue(d.specs) ? d.specs : ""].filter(Boolean);
+
+        // Section 01: Terminals & Expansions
+        const termRows = (d.terminals || [])
+          .map((t) => {
+            const scope = t.capacity_scope || t.specs || "—";
+            const fn = t.primary_function || (Array.isArray(t.levels) ? t.levels.map((l) => l.functions).filter(Boolean).join(" • ") : "—");
+            const airside = t.airside_details || "—";
+            const st = t.status || (Array.isArray(t.levels) && t.levels[0] ? t.levels[0].status : "");
+            return `
+              <tr>
+                <td><strong>${esc(t.name)}</strong></td>
+                <td>${esc(scope)}</td>
+                <td>${esc(fn)}</td>
+                <td>${esc(airside)}</td>
+                <td>${renderStatusDot(st)}</td>
+              </tr>`;
+          })
+          .join("");
+
+        const sec01 = termRows
+          ? `
+            <div class="ledger-section">
+              <div class="ledger-heading"><span class="ledger-num">01</span><span>Terminals &amp; Expansions</span></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Terminal / Facility</th>
+                      <th>Capacity &amp; Scope</th>
+                      <th>Primary Function &amp; Features</th>
+                      <th>Airside &amp; Apron Details</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>${termRows}</tbody>
+                </table>
+              </div>
+            </div>`
+          : "";
+
+        // Section 02: Ground Transportation (5-Tier GTC)
+        const gtcRows = (d.gtc_stack || []).map((g) => ({
+          level: hasValue(g.elevation) ? `${g.level} [${g.elevation}]` : g.level,
+          description: Array.isArray(g.modes) ? g.modes.join(" • ") : g.description || "",
+          transfer: g.transfer || "",
+          status: g.status || ""
+        }));
+        const sec02 = renderElevationLedger(
+          "02",
+          "Ground Transportation (5-Tier GTC)",
+          gtcRows,
+          "Transit Mode & Intermodal Infrastructure"
+        );
+
+        // Section 03: Expressways & Highways Connectivity
+        const roadItems = Array.isArray(d.expressways)
+          ? d.expressways
+          : hasValue(d.expressways_text)
+          ? [{ name: "Expressways & Highways", corridors: d.expressways_text, status: d.expressways_status || "" }]
+          : [];
+        const sec03 = roadItems.length
+          ? `
+            <div class="ledger-section">
+              <div class="ledger-heading"><span class="ledger-num">03</span><span>Expressways &amp; Highways Connectivity</span></div>
+              ${roadItems
+                .map(
+                  (rd) => `
+                  <div class="ledger-strip">
+                    <div class="ledger-strip-main"><strong>${esc(rd.name || "Expressways & Highways")}</strong>${esc(rd.corridors || rd.description || "")}</div>
+                    ${renderStatusDot(rd.status)}
+                  </div>`
+                )
+                .join("")}
+            </div>`
+          : "";
+
+        // Section 04: Surrounding Business Precincts
+        const flatPrecincts = [];
+        (d.corridors || []).forEach((c) => {
+          (c.precincts || []).forEach((p) => {
+            flatPrecincts.push({
+              precinct: p.name,
+              localName: p.local_name,
+              corridor: c.corridor_name,
+              sector: p.sector || "—",
+              anchors: Array.isArray(p.anchors) ? p.anchors : [],
+              status: p.status
+            });
+          });
+        });
+
+        const sec04 = flatPrecincts.length
+          ? `
+            <div class="ledger-section">
+              <div class="ledger-heading"><span class="ledger-num">04</span><span>Surrounding Business Precincts</span></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Precinct / District</th>
+                      <th>Primary Corridor</th>
+                      <th>Sector &amp; Typology</th>
+                      <th>Key Anchors &amp; Infrastructure</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${flatPrecincts
+                      .map(
+                        (r) => `
+                        <tr>
+                          <td><strong>${esc(r.precinct)}</strong>${hasValue(r.localName) ? `<div class="nb-local" style="margin:2px 0 0 0;">${esc(r.localName)}</div>` : ""}</td>
+                          <td>${esc(r.corridor || "—")}</td>
+                          <td>${esc(r.sector)}</td>
+                          <td>${esc(r.anchors.join(" • ")) || "—"}</td>
+                          <td>${renderStatusDot(r.status)}</td>
+                        </tr>`
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>`
+          : "";
 
         return `
-          <div class="campus-division" id="${esc(d.division_id || "")}">
-            <h3>${formatDualName(d.name, d.local_name)}</h3>
+          <article class="campus-division" id="${esc(d.division_id || "")}">
+            <h3 class="nb-h2">${formatDualName(d.name, d.local_name)}</h3>
             ${metaParts.length ? `<div class="campus-meta">${esc(metaParts.join(" • "))}</div>` : ""}
-            ${buildUnifiedElevationSpine(d)}
-            ${buildConsolidatedPrecinctsTable(d)}
-          </div>`;
+            ${sec01}
+            ${sec02}
+            ${sec03}
+            ${sec04}
+          </article>`;
       })
       .join("");
 
     return `
       <div class="spatial-subblock" id="aerotropolis">
-        <h2>${formatDualName(aero.name || "Aerotropolis", aero.local_name)}</h2>
+        <h2 class="zone-h1">${formatDualName(aero.name || "Aerotropolis", aero.local_name)}</h2>
         ${hasValue(aero.overview) ? `<p class="section-intro">${esc(aero.overview)}</p>` : ""}
-        <div class="campus-card">${divsHtml}</div>
+        ${divsHtml}
       </div>`;
+  }
+
+  /* ==========================================================================
+     ZONES & NEIGHBOURHOODS (Zone = H1, Neighbourhood = H2, Embedded Anchors)
+     ========================================================================== */
+  function renderTwoTrackMetrics(metricsObj) {
+    const m = metricsObj || {};
+    const renderTrack = (title, keys) => {
+      const itemsHtml = keys
+        .filter((k) => hasValue(m[k]))
+        .map(
+          (k) =>
+            `<div class="metric-item"><span class="metric-key">${esc(METRIC_LABELS[k] || titleCase(k))}</span><span>${esc(m[k])}</span></div>`
+        )
+        .join("");
+      return itemsHtml
+        ? `<div><div class="metrics-track-title">${esc(title)}</div><div class="metrics-track-list">${itemsHtml}</div></div>`
+        : "";
+    };
+
+    const left = renderTrack("People & Everyday Life", PEOPLE_METRIC_KEYS);
+    const right = renderTrack("Business & Operations", BUSINESS_METRIC_KEYS);
+    return left || right ? `<div class="metrics-two-track">${left}${right}</div>` : "";
   }
 
   function renderZones(zones) {
@@ -347,13 +450,29 @@
       .map((z) => {
         const nbs = (z.neighbourhoods || [])
           .map((nb) => {
-            const metricsHtml = Object.entries(nb.metrics || {})
-              .filter(([, v]) => hasValue(v))
-              .map(
-                ([k, v]) =>
-                  `<div class="metric-item"><span class="metric-key">${esc(METRIC_LABELS[k] || titleCase(k))}</span>${esc(v)}</div>`
-              )
-              .join("");
+            const hasTransit = Array.isArray(nb.transit_stack) && nb.transit_stack.length > 0;
+            const transitHtml = hasTransit
+              ? renderElevationLedger(
+                  "01",
+                  "Transit Stacking & Intermodal Wings",
+                  nb.transit_stack.map((t) => ({
+                    level: hasValue(t.elevation) ? `${t.level} [${t.elevation}]` : t.level,
+                    description: t.description || (Array.isArray(t.modes) ? t.modes.join(" • ") : ""),
+                    transfer: t.transfer || "",
+                    status: t.status || ""
+                  })),
+                  "Transit Wings, Buildings & Intermodal Infrastructure"
+                )
+              : "";
+
+            const nMetrics = hasTransit ? "02" : "01";
+            const nBiz = hasTransit ? "03" : "02";
+            const nAnchors = hasTransit ? "04" : "03";
+
+            const metricsHtml = renderTwoTrackMetrics(nb.metrics);
+            const metricsSec = metricsHtml
+              ? `<div class="ledger-section"><div class="ledger-heading"><span class="ledger-num">${nMetrics}</span><span>Ward Metrics</span></div>${metricsHtml}</div>`
+              : "";
 
             const clusterRows = (nb.business_clusters || [])
               .map(
@@ -362,28 +481,33 @@
                   <td><strong>${esc(cl.block)}</strong></td>
                   <td>${esc(cl.sector || "—")}</td>
                   <td>${renderStackList(cl.occupants)}</td>
+                  <td>${renderStatusDot(cl.status)}</td>
                 </tr>`
               )
               .join("");
 
-            const clusterTable = clusterRows
+            const clusterSec = clusterRows
               ? `
-                <div class="sub-heading">Business Clusters &amp; Markets</div>
-                <div class="table-wrap">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Block / District</th>
-                        <th>Sector</th>
-                        <th>Occupants</th>
-                      </tr>
-                    </thead>
-                    <tbody>${clusterRows}</tbody>
-                  </table>
+                <div class="ledger-section">
+                  <div class="ledger-heading"><span class="ledger-num">${nBiz}</span><span>Business Clusters &amp; Markets</span></div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Block / District</th>
+                          <th>Sector</th>
+                          <th>Occupants</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>${clusterRows}</tbody>
+                    </table>
+                  </div>
                 </div>`
               : "";
 
-            const anchorGroups = Object.entries(nb.civic_anchors || {})
+            const anchorsObj = nb.embedded_anchors || nb.civic_anchors || {};
+            const anchorGroups = Object.entries(anchorsObj)
               .filter(([, arr]) => Array.isArray(arr) && arr.length)
               .map(([k, arr]) => {
                 const label = ANCHOR_LABELS[k.toLowerCase()] || titleCase(k);
@@ -395,75 +519,155 @@
               })
               .join("");
 
-            const anchorsHtml = anchorGroups
+            const anchorsSec = anchorGroups
               ? `
-                <div class="sub-heading">Civic Anchors</div>
-                <div class="anchors-grid">${anchorGroups}</div>`
+                <div class="ledger-section">
+                  <div class="ledger-heading"><span class="ledger-num">${nAnchors}</span><span>Embedded Anchors</span></div>
+                  <div class="anchors-grid">${anchorGroups}</div>
+                </div>`
               : "";
 
             return `
               <article class="nb-entry" id="${esc(nb.nb_id || "")}">
-                <h3>${formatDualName(nb.name, nb.local_name)}</h3>
+                <h3 class="nb-h2">${formatDualName(nb.name, nb.local_name)}</h3>
                 <p class="nb-summary">${esc(nb.summary || "")}</p>
-                ${metricsHtml ? `<div class="sub-heading">Ward Metrics</div><div class="metrics-grid">${metricsHtml}</div>` : ""}
-                ${clusterTable}
-                ${anchorsHtml}
+                ${transitHtml}
+                ${metricsSec}
+                ${clusterSec}
+                ${anchorsSec}
               </article>`;
           })
           .join("");
 
         return `
           <div class="spatial-subblock" id="${esc(z.zone_id || "")}">
-            <h2>${formatDualName(z.name, z.local_name)}</h2>
+            <h2 class="zone-h1">${formatDualName(z.name, z.local_name)}</h2>
+            ${hasValue(z.overview) ? `<p class="section-intro">${esc(z.overview)}</p>` : ""}
             ${nbs || `<p class="empty-state">No neighbourhoods in this zone yet.</p>`}
           </div>`;
       })
       .join("");
   }
 
+  /* ==========================================================================
+     PORT ZONE (Trimmed Maritime Broadsheet Ledger: Sections 01 - 04)
+     ========================================================================== */
   function renderZoneFinal(zf) {
     if (!hasValue(zf)) return "";
     const divs = (zf.divisions || [])
       .map((d) => {
+        const berthRows = (d.terminals || [])
+          .map(
+            (b) => `
+            <tr>
+              <td><strong>${esc(b.name)}</strong></td>
+              <td>${esc(b.capacity_draft || b.specs || "—")}</td>
+              <td>${esc(b.primary_function || "—")}</td>
+              <td>${esc(b.equipment || "—")}</td>
+              <td>${renderStatusDot(b.status)}</td>
+            </tr>`
+          )
+          .join("");
+
+        const sec01 = berthRows
+          ? `
+            <div class="ledger-section">
+              <div class="ledger-heading"><span class="ledger-num">01</span><span>Maritime Terminals &amp; Berth Matrix</span></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Terminal / Berth</th>
+                      <th>Capacity &amp; Draft</th>
+                      <th>Primary Function &amp; Cargo Services</th>
+                      <th>Quayside &amp; Equipment</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>${berthRows}</tbody>
+                </table>
+              </div>
+            </div>`
+          : "";
+
+        const sec02 = renderElevationLedger(
+          "02",
+          "Intermodal Port Freight & Passenger Transit Stack",
+          (d.transit_stack || []).map((t) => ({
+            level: hasValue(t.elevation) ? `${t.level} [${t.elevation}]` : t.level,
+            description: t.description || (Array.isArray(t.modes) ? t.modes.join(" • ") : ""),
+            transfer: t.transfer || "",
+            status: t.status || ""
+          })),
+          "Port Intermodal Logistics & Freight Infrastructure"
+        );
+
+        const corridors = Array.isArray(d.corridors) ? d.corridors : [];
+        const sec03 = corridors.length
+          ? `
+            <div class="ledger-section">
+              <div class="ledger-heading"><span class="ledger-num">03</span><span>Freight &amp; Passenger Corridors</span></div>
+              ${corridors
+                .map(
+                  (c) => `
+                  <div class="ledger-strip">
+                    <div class="ledger-strip-main"><strong>${esc(c.name || "Corridor")}</strong>${esc(c.description || "")}</div>
+                    ${renderStatusDot(c.status)}
+                  </div>`
+                )
+                .join("")}
+            </div>`
+          : "";
+
         const bzRows = (d.business_zones || [])
           .map(
             (bz) => `
             <tr>
               <td><strong>${esc(bz.precinct)}</strong></td>
+              <td>${esc(bz.corridor || "—")}</td>
               <td>${esc(bz.sector || "—")}</td>
               <td>${renderStackList(bz.anchors)}</td>
+              <td>${renderStatusDot(bz.status)}</td>
             </tr>`
           )
           .join("");
 
-        const bzTable = bzRows
+        const sec04 = bzRows
           ? `
-            <div class="sub-heading">Business Zones</div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Precinct</th>
-                    <th>Sector</th>
-                    <th>Anchors</th>
-                  </tr>
-                </thead>
-                <tbody>${bzRows}</tbody>
-              </table>
+            <div class="ledger-section">
+              <div class="ledger-heading"><span class="ledger-num">04</span><span>Port-Adjacent Industrial, Logistics &amp; Urban Transit Precincts</span></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Precinct / District</th>
+                      <th>Primary Corridor</th>
+                      <th>Sector &amp; Typology</th>
+                      <th>Key Anchors &amp; Infrastructure</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>${bzRows}</tbody>
+                </table>
+              </div>
             </div>`
           : "";
 
         return `
           <article class="nb-entry" id="${esc(d.division_id || "")}">
-            <h3>${formatDualName(d.name, d.local_name)}${hasValue(d.un_locode) ? ` (${esc(d.un_locode)})` : ""}</h3>
-            ${bzTable}
+            <h3 class="nb-h2">${formatDualName(d.name, d.local_name)}${hasValue(d.un_locode) ? ` (${esc(d.un_locode)})` : ""}</h3>
+            ${hasValue(d.summary) ? `<p class="nb-summary">${esc(d.summary)}</p>` : ""}
+            ${sec01}
+            ${sec02}
+            ${sec03}
+            ${sec04}
           </article>`;
       })
       .join("");
 
     return `
       <div class="spatial-subblock" id="zone_final">
-        <h2>${formatDualName(zf.name || "Port & Maritime Zone", zf.local_name)}</h2>
+        <h2 class="zone-h1">${formatDualName(zf.name || "Port Zone", zf.local_name)}</h2>
         ${hasValue(zf.overview) ? `<p class="section-intro">${esc(zf.overview)}</p>` : ""}
         ${divs}
       </div>`;
@@ -485,6 +689,9 @@
     body.innerHTML = content || `<div class="empty-state">No spatial guide data in this dataset.</div>`;
   }
 
+  /* ==========================================================================
+     TRANSIT REFERENCE DRAWERS (Gateways, Interchanges, Blueprint)
+     ========================================================================== */
   function getPrimaryGateways(gw) {
     const allItems = Array.isArray(gw.items) ? gw.items : [];
     const primaryItems = allItems.filter((item) => {
@@ -873,3 +1080,4 @@
     init();
   }
 })();
+Processed and analyzed in code
