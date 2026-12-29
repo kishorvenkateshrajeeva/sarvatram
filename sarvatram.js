@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.1)
+   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.1 Final)
    Reads <city_id>.json matching city-template.json
    ========================================================================== */
 
@@ -61,6 +61,17 @@
     return "badge-pln";
   }
 
+  function elevationRank(levelText) {
+    const s = String(levelText || "").toUpperCase();
+    if (s.includes("+3") || s.includes("ROOF") || s.includes("AIR")) return 0;
+    if (s.includes("+2")) return 1;
+    if (s.includes("+1") || s.includes("ELEVATED")) return 2;
+    if (s.includes(" 0") || s.startsWith("0") || s.includes("SURFACE") || s.includes("AT-GRADE")) return 3;
+    if (s.includes("-1") || s.includes("SUB-SURFACE") || s.includes("SUBSURFACE")) return 4;
+    if (s.includes("-2") || s.includes("DEEP") || s.includes("SUBTERRANEAN")) return 5;
+    return 6;
+  }
+
   function stackLayerClass(levelText) {
     const s = String(levelText || "").toUpperCase();
     if (s.includes("+") || s.includes("ELEVATED") || s.includes("ROOF") || s.includes("AIR")) return "elevated";
@@ -84,6 +95,11 @@
   function renderLinkList(items) {
     if (!Array.isArray(items) || !items.length) return "—";
     return `<div class="cell-stack">${items.map(renderLink).join("")}</div>`;
+  }
+
+  function renderStackList(items) {
+    if (!Array.isArray(items) || !items.length) return "—";
+    return `<div class="cell-stack">${items.map((x) => `<span>${esc(x)}</span>`).join("")}</div>`;
   }
 
   function renderStackWings(wings) {
@@ -180,96 +196,139 @@
       </div>`;
   }
 
+  function buildUnifiedElevationSpine(division) {
+    const buckets = new Map();
+
+    function addEntry(levelLabel, item) {
+      const key = String(levelLabel || "Surface").trim();
+      if (!buckets.has(key)) {
+        buckets.set(key, {
+          level: key,
+          rank: elevationRank(key),
+          items: []
+        });
+      }
+      buckets.get(key).items.push(item);
+    }
+
+    (division.terminals || []).forEach((t) => {
+      (t.levels || []).forEach((l) => {
+        addEntry(l.level, {
+          name: t.name,
+          details: l.functions,
+          status: l.status
+        });
+      });
+    });
+
+    (division.gtc_stack || []).forEach((g) => {
+      const label = hasValue(g.elevation) ? `${g.level} • ${g.elevation}` : g.level;
+      addEntry(label, {
+        name: "Ground Transportation Center (GTC)",
+        details: (g.modes || []).join(" • "),
+        status: g.status
+      });
+    });
+
+    const sorted = Array.from(buckets.values()).sort((a, b) => a.rank - b.rank);
+    if (!sorted.length) return "";
+
+    const layersHtml = sorted
+      .map((b) => {
+        const cls = stackLayerClass(b.level);
+        const rows = b.items
+          .map(
+            (it) => `
+            <div class="mode-item">
+              <div>
+                <div class="mode-name">${esc(it.name)}</div>
+                ${hasValue(it.details) ? `<div class="mode-details">${esc(it.details)}</div>` : ""}
+              </div>
+              ${it.status ? `<span class="badge ${statusClass(it.status)}">${esc(it.status)}</span>` : ""}
+            </div>`
+          )
+          .join("");
+
+        return `
+          <div class="stack-layer ${cls}">
+            <div class="layer-tag ${cls}">${esc(b.level)}</div>
+            ${rows}
+          </div>`;
+      })
+      .join("");
+
+    return `<div class="elevation-spine">${layersHtml}</div>`;
+  }
+
+  function buildConsolidatedPrecinctsTable(division) {
+    const corridors = Array.isArray(division.corridors) ? division.corridors : [];
+    const flatRows = [];
+
+    corridors.forEach((c) => {
+      (c.precincts || []).forEach((p) => {
+        flatRows.push({
+          precinct: p.name,
+          localName: p.local_name,
+          corridor: c.corridor_name,
+          sector: p.sector || "—",
+          anchors: Array.isArray(p.anchors) ? p.anchors : [],
+          status: p.status
+        });
+      });
+    });
+
+    if (!flatRows.length) return "";
+
+    const bodyHtml = flatRows
+      .map(
+        (r) => `
+        <tr>
+          <td><strong>${esc(r.precinct)}</strong>${hasValue(r.localName) ? `<div class="nb-local" style="margin:2px 0 0 0;">${esc(r.localName)}</div>` : ""}</td>
+          <td>${esc(r.corridor || "—")}</td>
+          <td>${esc(r.sector)}</td>
+          <td>${renderStackList(r.anchors)}</td>
+          <td>${r.status ? `<span class="badge ${statusClass(r.status)}">${esc(r.status)}</span>` : "—"}</td>
+        </tr>`
+      )
+      .join("");
+
+    return `
+      <div class="campus-precincts-block">
+        <div class="sub-heading">Aerotropolis Business &amp; Industrial Precincts</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Precinct</th>
+                <th>Corridor</th>
+                <th>Sector</th>
+                <th>Anchors</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
   function renderAerotropolis(aero) {
     if (!hasValue(aero)) return "";
     const divs = Array.isArray(aero.divisions) ? aero.divisions : [];
 
     const divsHtml = divs
       .map((d) => {
-        const termsHtml = (d.terminals || [])
-          .map((t) => {
-            const levels = (t.levels || [])
-              .map((l) => {
-                const cls = stackLayerClass(l.level);
-                return `
-                  <div class="stack-layer ${cls}">
-                    <div class="layer-tag ${cls}">${esc(l.level)}</div>
-                    <div class="mode-item">
-                      <div>
-                        <div class="mode-name">${esc(t.name)}</div>
-                        <div class="mode-details">${esc(l.functions)}</div>
-                      </div>
-                      ${l.status ? `<span class="badge ${statusClass(l.status)}">${esc(l.status)}</span>` : ""}
-                    </div>
-                  </div>`;
-              })
-              .join("");
-
-            return `
-              <div class="sub-heading">${esc(t.name)}${t.status ? ` &bull; ${esc(t.status)}` : ""}</div>
-              ${hasValue(t.specs) ? `<p class="section-intro" style="margin-bottom:12px;">${esc(t.specs)}</p>` : ""}
-              ${levels}`;
-          })
-          .join("");
-
-        const gtcItems = (d.gtc_stack || [])
-          .map((g) => {
-            const cls = stackLayerClass(`${g.level} ${g.elevation}`);
-            return `
-              <div class="stack-layer ${cls}">
-                <div class="layer-tag ${cls}">${esc(g.level)}${hasValue(g.elevation) ? ` &bull; ${esc(g.elevation)}` : ""}</div>
-                <div class="mode-item">
-                  <div>
-                    <div class="mode-name">${esc((g.modes || []).join(" • "))}</div>
-                  </div>
-                  ${g.status ? `<span class="badge ${statusClass(g.status)}">${esc(g.status)}</span>` : ""}
-                </div>
-              </div>`;
-          })
-          .join("");
-
-        const gtcHtml = gtcItems
-          ? `<div class="sub-heading">6-Tier Ground Transportation Center (GTC)</div>${gtcItems}`
-          : "";
-
-        const corridorsHtml = (d.corridors || [])
-          .map((c) => {
-            const rows = (c.precincts || [])
-              .map(
-                (p) => `
-                <tr>
-                  <td><strong>${esc(p.name)}</strong>${hasValue(p.local_name) ? `<div class="nb-local" style="margin:2px 0 0 0;">${esc(p.local_name)}</div>` : ""}</td>
-                  <td>${esc(p.sector || "—")}</td>
-                  <td>${esc((p.anchors || []).join(", ")) || "—"}</td>
-                  <td>${p.status ? `<span class="badge ${statusClass(p.status)}">${esc(p.status)}</span>` : "—"}</td>
-                </tr>`
-              )
-              .join("");
-
-            return `
-              <div class="sub-heading">${esc(c.corridor_name)}${hasValue(c.specs) ? ` — ${esc(c.specs)}` : ""}</div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Precinct</th>
-                      <th>Sector</th>
-                      <th>Anchors</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>${rows}</tbody>
-                </table>
-              </div>`;
-          })
-          .join("");
+        const metaParts = [
+          hasValue(d.iata_icao) ? d.iata_icao : "",
+          hasValue(d.specs) ? d.specs : ""
+        ].filter(Boolean);
 
         return `
           <div class="campus-division" id="${esc(d.division_id || "")}">
-            <h3>${formatDualName(d.name, d.local_name)}${hasValue(d.iata_icao) ? ` (${esc(d.iata_icao)})` : ""}</h3>
-            ${termsHtml}
-            ${gtcHtml}
-            ${corridorsHtml}
+            <h3>${formatDualName(d.name, d.local_name)}</h3>
+            ${metaParts.length ? `<div class="campus-meta">${esc(metaParts.join(" • "))}</div>` : ""}
+            ${buildUnifiedElevationSpine(d)}
+            ${buildConsolidatedPrecinctsTable(d)}
           </div>`;
       })
       .join("");
@@ -302,7 +361,7 @@
                 <tr>
                   <td><strong>${esc(cl.block)}</strong></td>
                   <td>${esc(cl.sector || "—")}</td>
-                  <td>${esc((cl.occupants || []).join(", ")) || "—"}</td>
+                  <td>${renderStackList(cl.occupants)}</td>
                 </tr>`
               )
               .join("");
@@ -372,7 +431,7 @@
             <tr>
               <td><strong>${esc(bz.precinct)}</strong></td>
               <td>${esc(bz.sector || "—")}</td>
-              <td>${esc((bz.anchors || []).join(", ")) || "—"}</td>
+              <td>${renderStackList(bz.anchors)}</td>
             </tr>`
           )
           .join("");
