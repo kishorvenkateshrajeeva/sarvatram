@@ -1,10 +1,13 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.0)
+   Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.1)
    Reads <city_id>.json matching city-template.json
    ========================================================================== */
 
 (function () {
   "use strict";
+
+  // Cities that do not have sub-city pages for Satellite & Regional Links
+  const CITIES_WITHOUT_SUBPAGES = new Set(["bengaluru", "hyderabad", "kolkata"]);
 
   const METRIC_LABELS = {
     living_layer: "Living Layer",
@@ -119,7 +122,7 @@
     return slug && slug !== "index" ? slug.toLowerCase() : "bengaluru";
   }
 
-  function renderMetaAndKpis(data) {
+  function renderMeta(data) {
     const meta = data.meta || {};
     const cityName = meta.city_name || "City";
 
@@ -132,26 +135,6 @@
 
     const desc = document.getElementById("cityDesc");
     if (desc) desc.textContent = meta.spatial_matrix || "";
-
-    const kpiHeading = document.getElementById("kpiHeading");
-    if (kpiHeading) kpiHeading.textContent = `${cityName} Metropolitan Transit Network`;
-
-    const kpiGrid = document.getElementById("kpiGrid");
-    const kpis = Array.isArray(data.kpis) ? data.kpis : [];
-    if (kpiGrid) {
-      kpiGrid.innerHTML = kpis.length
-        ? kpis
-            .map(
-              (k) => `
-            <div class="kpi-box">
-              <div class="kpi-label">${esc(k.label)}</div>
-              <div class="kpi-val">${esc(k.value)}</div>
-              <div class="kpi-sub">${esc(k.sub)}</div>
-            </div>`
-            )
-            .join("")
-        : `<div class="empty-state">No KPIs available.</div>`;
-    }
 
     const dlTitle = document.getElementById("downloadTitle");
     if (dlTitle) dlTitle.textContent = `${cityName} Spatial & Transit Blueprint`;
@@ -176,21 +159,33 @@
     }
   }
 
-  function renderRegionalLinks(data) {
+  function renderRegionalLinks(data, cityId) {
     const bar = document.getElementById("regionalLinksBar");
     if (!bar) return;
-    const sg = data.spatial_guide || {};
-    const sats = Array.isArray(sg.satellite_cities) ? sg.satellite_cities : [];
-    if (!sats.length) {
+
+    if (CITIES_WITHOUT_SUBPAGES.has(cityId)) {
       bar.style.display = "none";
+      bar.innerHTML = "";
       return;
     }
+
+    const sg = data.spatial_guide || {};
+    const sats = Array.isArray(sg.satellite_cities)
+      ? sg.satellite_cities.filter((s) => s && hasValue(s.url) && s.url !== "#" && s.has_subpage !== false)
+      : [];
+
+    if (!sats.length) {
+      bar.style.display = "none";
+      bar.innerHTML = "";
+      return;
+    }
+
     bar.style.display = "";
     bar.innerHTML = `
       <div class="regional-label">Satellite &amp; Regional Links</div>
       <div class="regional-links-list">
         ${sats
-          .map((s) => `<a href="${esc(s.url || "#")}" class="node-link" rel="noopener noreferrer">${esc(s.name)}</a>`)
+          .map((s) => `<a href="${esc(s.url)}" class="node-link" rel="noopener noreferrer">${esc(s.name)}</a>`)
           .join("")}
       </div>`;
   }
@@ -457,8 +452,12 @@
 
     const navHtml = items
       .map(
-        (item, idx) =>
-          `<button type="button" class="tab-btn ${idx === 0 ? "active" : ""}" data-tab-target="${esc(item.id)}">${esc(item.tab_label || item.title || item.id)}</button>`
+        (item, idx) => `
+        <button type="button" class="gateway-tab-btn tab-btn-item ${idx === 0 ? "active" : ""}" data-tab-target="${esc(item.id)}">
+          <span class="gateway-tab-tier">${esc(item.tier || "Gateway")}</span>
+          <span class="gateway-tab-name">${esc(item.tab_label || item.title || item.id)}</span>
+          <span class="gateway-tab-cta">View Stack &rarr;</span>
+        </button>`
       )
       .join("");
 
@@ -482,7 +481,7 @@
     body.innerHTML = `
       ${hasValue(gw.intro) ? `<p class="section-intro">${esc(gw.intro)}</p>` : ""}
       <div class="tab-group">
-        <div class="tab-nav">${navHtml}</div>
+        <div class="gateway-tab-grid">${navHtml}</div>
         ${panesHtml}
       </div>`;
   }
@@ -518,7 +517,7 @@
     const navHtml = cats
       .map(
         (c, idx) =>
-          `<button type="button" class="tab-btn ${idx === 0 ? "active" : ""}" data-tab-target="${esc(c.id)}">${esc(c.tab_label || c.id)}</button>`
+          `<button type="button" class="tab-btn tab-btn-item ${idx === 0 ? "active" : ""}" data-tab-target="${esc(c.id)}">${esc(c.tab_label || c.id)}</button>`
       )
       .join("");
 
@@ -600,7 +599,7 @@
     const navHtml = tabs
       .map(
         (t, idx) =>
-          `<button type="button" class="tab-btn ${idx === 0 ? "active" : ""}" data-tab-target="${esc(t.id)}">${esc(t.tab_label || t.id)}</button>`
+          `<button type="button" class="tab-btn tab-btn-item ${idx === 0 ? "active" : ""}" data-tab-target="${esc(t.id)}">${esc(t.tab_label || t.id)}</button>`
       )
       .join("");
 
@@ -654,7 +653,7 @@
   function switchTab(btnElement, paneId) {
     const group = btnElement.closest(".tab-group");
     if (!group) return;
-    group.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+    group.querySelectorAll(".tab-btn-item").forEach((btn) => btn.classList.remove("active"));
     btnElement.classList.add("active");
     group.querySelectorAll(".tab-pane").forEach((pane) => pane.classList.remove("active"));
     const targetPane = document.getElementById(paneId);
@@ -696,10 +695,9 @@
       if (paneEl) {
         const acc = paneEl.closest("details.section-accordion");
         if (acc) acc.open = true;
-        const tabBtn =
-          paneEl.parentElement && paneEl.parentElement.previousElementSibling
-            ? paneEl.parentElement.previousElementSibling.querySelector(`[data-tab-target="${paneId}"]`)
-            : null;
+        const tabBtn = paneEl.closest(".tab-group")
+          ? paneEl.closest(".tab-group").querySelector(`[data-tab-target="${paneId}"]`)
+          : null;
         if (tabBtn) switchTab(tabBtn, paneId);
       }
     }
@@ -717,7 +715,7 @@
 
   function bindEvents() {
     document.addEventListener("click", (e) => {
-      const tabBtn = e.target.closest(".tab-btn[data-tab-target]");
+      const tabBtn = e.target.closest(".tab-btn-item[data-tab-target]");
       if (tabBtn) {
         switchTab(tabBtn, tabBtn.getAttribute("data-tab-target"));
         return;
@@ -794,8 +792,8 @@
         if (dlBar) {
           dlBar.dataset.hasPdf = hasValue(pdfUrl) && pdfUrl !== "#" ? "1" : "0";
         }
-        renderMetaAndKpis(data);
-        renderRegionalLinks(data);
+        renderMeta(data);
+        renderRegionalLinks(data, cityId);
         renderGateways(data);
         renderInterchanges(data);
         renderBlueprint(data);
