@@ -1,7 +1,7 @@
 /* ==========================================================================
    Project Sarvatram — Sovereign JSON Renderer & Navigation Engine (v1.2 Final)
-   Broadsheet Specification Ledger: Aerotropolis (01-04), Zones (H1/H2, 01-04),
-   and Port Zone (01-04) with 5-tier elevation ordering and dot statuses.
+   Unified Broadsheet Specification Ledger across Transit Guide (01-03) and
+   Spatial Guide (Aerotropolis, Zones/Neighbourhoods, Port Zone).
    ========================================================================== */
 
 (function () {
@@ -39,10 +39,10 @@
   ];
 
   const ANCHOR_LABELS = {
-    government: "Government",
-    education: "Education",
-    healthcare: "Healthcare",
-    heritage: "Heritage"
+    government: "Government & Public",
+    education: "Education & Research",
+    healthcare: "Healthcare & Emergency",
+    heritage: "Heritage & Culture"
   };
 
   function esc(val) {
@@ -71,14 +71,6 @@
     return hasValue(local) ? `${esc(en)} / ${esc(local)}` : esc(en);
   }
 
-  function statusClass(statusText) {
-    const s = String(statusText || "").toUpperCase();
-    if (s.includes("OPERATIONAL")) return "badge-op";
-    if (s.includes("UNDER CONSTRUCTION")) return "badge-uc";
-    if (s.includes("RECOMMENDED")) return "badge-rec";
-    return "badge-pln";
-  }
-
   function statusDotClass(statusText) {
     const s = String(statusText || "").toUpperCase();
     if (s.includes("OPERATIONAL")) return "op";
@@ -93,13 +85,18 @@
     return `<span class="status-dot-wrap"><span class="status-dot ${statusDotClass(s)}"></span>${esc(s)}</span>`;
   }
 
+  function renderStatusDots(statuses) {
+    if (!Array.isArray(statuses) || !statuses.length) return "—";
+    return `<div class="cell-stack">${statuses.map(renderStatusDot).join("")}</div>`;
+  }
+
   function elevationRank(levelText) {
     const s = String(levelText || "").toUpperCase();
     if (s.includes("+2") || s.includes("+3") || s.includes("ROOF") || s.includes("SKYDECK")) return 1;
     if (s.includes("+1")) return 2;
     if (s.includes(" 0") || s.startsWith("0") || s.includes("SURFACE") || s.includes("AT-GRADE") || s.includes("DOCKSIDE")) return 3;
     if (s.includes("-1") || s.includes("SUB-SURFACE") || s.includes("SUBSURFACE") || s.includes("RAIL LEVEL")) return 4;
-    if (s.includes("-2") || s.includes("-3") || s.includes("DEEP") || s.includes("MARINE")) return 5;
+    if (s.includes("-2") || s.includes("-3") || s.includes("-4") || s.includes("DEEP") || s.includes("MARINE")) return 5;
     if (s.includes("ELEVATED")) return 2;
     return 6;
   }
@@ -112,13 +109,6 @@
     if (r === 4) return "elev-row-sub-1";
     if (r === 5) return "elev-row-deep-2";
     return "";
-  }
-
-  function renderBadges(statuses) {
-    if (!Array.isArray(statuses) || !statuses.length) return "";
-    return `<div class="inline-list">${statuses
-      .map((st) => `<span class="badge ${statusClass(st)}">${esc(st)}</span>`)
-      .join("")}</div>`;
   }
 
   function renderLink(item) {
@@ -136,26 +126,67 @@
     return `<div class="cell-stack">${items.map((x) => `<span>${esc(x)}</span>`).join("")}</div>`;
   }
 
-  function renderStackWings(wings) {
+  /* Unified Elevation Ledger renderer (supports both flat rows & multi-wing stacks) */
+  function renderWingedElevationTable(wings, modeColLabel) {
     if (!Array.isArray(wings) || !wings.length) return "";
-    return wings
+    const showWingHeaders = wings.length > 1 || hasValue(wings[0].wing_title);
+
+    const tbody = wings
       .map((wing) => {
-        const lines = (wing.levels || [])
+        const headerRow =
+          showWingHeaders && hasValue(wing.wing_title)
+            ? `<tr class="wing-subheader-row"><td colspan="3">${esc(wing.wing_title)}</td></tr>`
+            : "";
+        const levels = Array.isArray(wing.levels) ? wing.levels : [];
+        const sorted = [...levels].sort((a, b) => elevationRank(a.band || a.level) - elevationRank(b.band || b.level));
+        const levelRows = sorted
           .map((lvl) => {
-            const band = esc(lvl.band || "");
-            const code = esc(lvl.code || "");
-            const text = esc(lvl.text || "");
-            const st = lvl.status ? ` [${esc(lvl.status)}]` : "";
+            const label = lvl.band || (hasValue(lvl.elevation) ? `${lvl.level} [${lvl.elevation}]` : lvl.level || "Level");
+            const descParts = [
+              hasValue(lvl.code) ? `<strong>${esc(lvl.code)}</strong>` : "",
+              esc(lvl.text || lvl.description || lvl.functions || "")
+            ].filter(Boolean);
+            const transfer = hasValue(lvl.transfer) ? `<span class="transfer-cue">&bull; ${esc(lvl.transfer)}</span>` : "";
             const linkBtn =
               lvl.link && hasValue(lvl.link.node_id)
                 ? ` <button type="button" class="node-link" data-pane="${esc(lvl.link.pane || "")}" data-node="${esc(lvl.link.node_id)}">&rarr;</button>`
                 : "";
-            return `${band ? band + " — " : ""}${code ? code + ": " : ""}${text}${st}${linkBtn}`;
+            return `
+              <tr class="${elevationRowClass(label)}">
+                <td><span class="elev-label">${esc(label)}</span></td>
+                <td>${descParts.join(" — ")}${transfer}${linkBtn}</td>
+                <td>${renderStatusDot(lvl.status)}</td>
+              </tr>`;
           })
-          .join("\n");
-        return `<span class="drawer-wing-title">${esc(wing.wing_title || "Stack")}</span>${lines}`;
+          .join("");
+        return headerRow + levelRows;
       })
-      .join("\n");
+      .join("");
+
+    return `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Elevation</th>
+              <th>${esc(modeColLabel || "Infrastructure, Wings & Multi-Modal Connectivity")}</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderElevationLedger(numLabel, title, rows, modeColLabel) {
+    if (!Array.isArray(rows) || !rows.length) return "";
+    const isWinged = rows.some((r) => r && Array.isArray(r.levels));
+    const wings = isWinged ? rows : [{ wing_title: "", levels: rows }];
+    return `
+      <div class="ledger-section">
+        <div class="ledger-heading"><span class="ledger-num">${esc(numLabel)}</span><span>${esc(title)}</span></div>
+        ${renderWingedElevationTable(wings, modeColLabel)}
+      </div>`;
   }
 
   function getCityId() {
@@ -198,12 +229,8 @@
     const dlBar = document.getElementById("downloadBar");
     const dlBtn = document.getElementById("downloadBtn");
     const hasPdf = hasValue(meta.pdf_download_url) && meta.pdf_download_url !== "#";
-    if (dlBar) {
-      dlBar.dataset.hasPdf = hasPdf ? "1" : "0";
-    }
-    if (dlBtn) {
-      dlBtn.href = hasPdf ? meta.pdf_download_url : "#";
-    }
+    if (dlBar) dlBar.dataset.hasPdf = hasPdf ? "1" : "0";
+    if (dlBtn) dlBtn.href = hasPdf ? meta.pdf_download_url : "#";
     syncDownloadBarVisibility(dlBar, false);
 
     const sibBox = document.getElementById("siblingLinks");
@@ -213,6 +240,28 @@
         .map((s) => `<a href="${esc(s.url || "#")}" rel="noopener noreferrer">${esc(s.name)}</a>`)
         .join("<span>|</span>");
     }
+  }
+
+  function renderKpis(data) {
+    const strip = document.getElementById("kpiStrip");
+    if (!strip) return;
+    const kpis = Array.isArray(data.kpis) ? data.kpis.filter((k) => k && hasValue(k.label) && hasValue(k.value)) : [];
+    if (!kpis.length) {
+      strip.style.display = "none";
+      strip.innerHTML = "";
+      return;
+    }
+    strip.style.display = "";
+    strip.innerHTML = kpis
+      .map(
+        (k) => `
+        <div class="kpi-item">
+          <span class="kpi-label">${esc(k.label)}</span>
+          <span class="kpi-value">${esc(k.value)}</span>
+          ${hasValue(k.sub) ? `<span class="kpi-sub">${esc(k.sub)}</span>` : ""}
+        </div>`
+      )
+      .join("");
   }
 
   function renderRegionalLinks(data) {
@@ -234,45 +283,7 @@
     bar.innerHTML = `
       <div class="regional-label">Satellite &amp; Regional Links</div>
       <div class="regional-links-list">
-        ${sats
-          .map((s) => `<a href="${esc(s.url)}" class="node-link" rel="noopener noreferrer">${esc(s.name)}</a>`)
-          .join("")}
-      </div>`;
-  }
-
-  function renderElevationLedger(numLabel, title, rows, modeColLabel) {
-    if (!Array.isArray(rows) || !rows.length) return "";
-    const sorted = [...rows].sort((a, b) => elevationRank(a.level) - elevationRank(b.level));
-
-    const bodyHtml = sorted
-      .map((r) => {
-        const transferText = hasValue(r.transfer)
-          ? `<span class="transfer-cue">&bull; ${esc(r.transfer)}</span>`
-          : "";
-        return `
-          <tr class="${elevationRowClass(r.level)}">
-            <td><span class="elev-label">${esc(r.level)}</span></td>
-            <td>${esc(r.description || "")}${transferText}</td>
-            <td>${renderStatusDot(r.status)}</td>
-          </tr>`;
-      })
-      .join("");
-
-    return `
-      <div class="ledger-section">
-        <div class="ledger-heading"><span class="ledger-num">${esc(numLabel)}</span><span>${esc(title)}</span></div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Elevation</th>
-                <th>${esc(modeColLabel || "Transit Mode & Intermodal Infrastructure")}</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>${bodyHtml}</tbody>
-          </table>
-        </div>
+        ${sats.map((s) => `<a href="${esc(s.url)}" class="node-link" rel="noopener noreferrer">${esc(s.name)}</a>`).join("")}
       </div>`;
   }
 
@@ -285,20 +296,16 @@
         const metaParts = [hasValue(d.iata_icao) ? d.iata_icao : "", hasValue(d.specs) ? d.specs : ""].filter(Boolean);
 
         const termRows = (d.terminals || [])
-          .map((t) => {
-            const scope = t.capacity_scope || t.specs || "—";
-            const fn = t.primary_function || (Array.isArray(t.levels) ? t.levels.map((l) => l.functions).filter(Boolean).join(" • ") : "—");
-            const airside = t.airside_details || "—";
-            const st = t.status || (Array.isArray(t.levels) && t.levels[0] ? t.levels[0].status : "");
-            return `
-              <tr>
-                <td><strong>${esc(t.name)}</strong></td>
-                <td>${esc(scope)}</td>
-                <td>${esc(fn)}</td>
-                <td>${esc(airside)}</td>
-                <td>${renderStatusDot(st)}</td>
-              </tr>`;
-          })
+          .map(
+            (t) => `
+            <tr>
+              <td><strong>${esc(t.name)}</strong></td>
+              <td>${esc(t.capacity_scope || t.specs || "—")}</td>
+              <td>${esc(t.primary_function || "—")}</td>
+              <td>${esc(t.airside_details || "—")}</td>
+              <td>${renderStatusDot(t.status)}</td>
+            </tr>`
+          )
           .join("");
 
         const sec01 = termRows
@@ -323,7 +330,8 @@
           : "";
 
         const gtcRows = (d.gtc_stack || []).map((g) => ({
-          level: hasValue(g.elevation) ? `${g.level} [${g.elevation}]` : g.level,
+          level: g.level,
+          elevation: g.elevation,
           description: Array.isArray(g.modes) ? g.modes.join(" • ") : g.description || "",
           transfer: g.transfer || "",
           status: g.status || ""
@@ -444,46 +452,19 @@
     return left || right ? `<div class="metrics-two-track">${left}${right}</div>` : "";
   }
 
-  function normalizeTransitStackRows(stack) {
-    if (!Array.isArray(stack) || !stack.length) return [];
-    const rows = [];
-    stack.forEach((entry) => {
-      if (!entry) return;
-      if (Array.isArray(entry.levels)) {
-        entry.levels.forEach((lvl) => {
-          rows.push({
-            level: lvl.level || entry.wing_title || "Level",
-            description: lvl.functions || lvl.description || "",
-            transfer: lvl.transfer || "",
-            status: lvl.status || ""
-          });
-        });
-      } else {
-        rows.push({
-          level: hasValue(entry.elevation) ? `${entry.level} [${entry.elevation}]` : entry.level,
-          description: entry.description || (Array.isArray(entry.modes) ? entry.modes.join(" • ") : ""),
-          transfer: entry.transfer || "",
-          status: entry.status || ""
-        });
-      }
-    });
-    return rows;
-  }
-
   function renderZones(zones) {
     if (!Array.isArray(zones) || !zones.length) return "";
     return zones
       .map((z) => {
         const nbs = (z.neighbourhoods || [])
           .map((nb) => {
-            const stackRows = normalizeTransitStackRows(nb.transit_stack);
-            const hasTransit = stackRows.length > 0;
+            const hasTransit = Array.isArray(nb.transit_stack) && nb.transit_stack.length > 0;
             const transitHtml = hasTransit
               ? renderElevationLedger(
                   "01",
                   "Transit Stacking & Intermodal Wings",
-                  stackRows,
-                  "Transit Wings, Buildings & Intermodal Infrastructure"
+                  nb.transit_stack,
+                  "Transit Wings, Buildings & Multi-Modal Interchange Infrastructure"
                 )
               : "";
 
@@ -612,7 +593,7 @@
         const sec02 = renderElevationLedger(
           "02",
           "Intermodal Port Freight & Passenger Transit Stack",
-          normalizeTransitStackRows(d.transit_stack),
+          d.transit_stack || [],
           "Port Intermodal Logistics & Freight Infrastructure"
         );
 
@@ -711,7 +692,7 @@
       const tier = String(item.tier || "").toLowerCase();
       return !tier.includes("secondary") && !tier.includes("feeder");
     });
-    return primaryItems.length ? primaryItems : allItems.slice(0, 4);
+    return primaryItems.length ? primaryItems : allItems.slice(0, 5);
   }
 
   function renderGateways(data) {
@@ -732,9 +713,8 @@
       .map(
         (item, idx) => `
         <button type="button" class="gateway-tab-btn tab-btn-item ${idx === 0 ? "active" : ""}" data-tab-target="${esc(item.id)}">
-          <span class="gateway-tab-tier">${esc(item.tier || "Primary Gateway")}</span>
           <span class="gateway-tab-name">${esc(item.tab_label || item.title || item.id)}</span>
-          <span class="gateway-tab-cta">View Stack &rarr;</span>
+          <span class="gateway-tab-tier">${esc(item.tier || "Primary")}</span>
         </button>`
       )
       .join("");
@@ -750,7 +730,7 @@
             <div class="gateway-card">
               <h3>${esc(item.title)}</h3>
               <div class="gateway-meta"><strong>${esc(item.tier || "Gateway")}:</strong> ${esc(item.classification || "")}${linkHtml}</div>
-              <div class="elevation-stack">${renderStackWings(item.wings)}</div>
+              ${renderWingedElevationTable(item.wings || [], "Infrastructure, Wings & Multi-Modal Connectivity")}
             </div>
           </div>`;
       })
@@ -771,7 +751,7 @@
         <div class="status-pills">
           <button type="button" class="filter-pill active" data-status="ALL">All</button>
           <button type="button" class="filter-pill" data-status="OPERATIONAL">Operational</button>
-          <button type="button" class="filter-pill" data-status="UNDER CONSTRUCTION">U/C</button>
+          <button type="button" class="filter-pill" data-status="UNDER CONSTRUCTION">Under Construction</button>
           <button type="button" class="filter-pill" data-status="PLANNED">Planned</button>
           <button type="button" class="filter-pill" data-status="RECOMMENDED">Recommended</button>
         </div>
@@ -803,7 +783,7 @@
       .map((cat, idx) => {
         const cols = Array.isArray(cat.columns) && cat.columns.length
           ? cat.columns
-          : ["Hub Name", "Intersecting Corridors / Lines", "Modal Stack", "Horizon Status"];
+          : ["Interchange Hub", "Intersecting Corridors & Lines", "Modal Stack & Transfer Wings", "Status"];
         const rows = Array.isArray(cat.rows) ? cat.rows : [];
 
         const rowsHtml = rows
@@ -823,14 +803,14 @@
                 <td><strong>${esc(row.name)}</strong>${gwLink}${stackBtn}</td>
                 <td>${renderLinkList(row.corridors)}</td>
                 <td>${esc(row.modal_stack || "")}</td>
-                <td>${renderBadges(row.statuses)}</td>
+                <td>${renderStatusDots(row.statuses)}</td>
               </tr>`;
 
             const drawerRow = hasStack
               ? `
               <tr class="stack-drawer-row" id="${esc(drawerId)}">
                 <td colspan="${cols.length}">
-                  <div class="drawer-stack-box">${renderStackWings(row.stack_wings)}</div>
+                  <div class="drawer-ledger-wrap">${renderWingedElevationTable(row.stack_wings, "Transit Wings, Buildings & Multi-Modal Infrastructure")}</div>
                 </td>
               </tr>`
               : "";
@@ -853,7 +833,7 @@
       .join("");
 
     body.innerHTML = `
-      ${renderToolbar("acc-interchanges", "Filter hubs, corridors, or modes...")}
+      ${renderToolbar("acc-interchanges", "Search hubs, corridors, or modes...")}
       <div class="tab-group">
         <div class="tab-nav">${navHtml}</div>
         ${panesHtml}
@@ -863,7 +843,11 @@
   function renderBlueprint(data) {
     const bp = data.blueprint || {};
     const hint = document.getElementById("bpSummaryHint");
-    if (hint) hint.textContent = bp.summary_hint || "";
+    if (hint) {
+      hint.textContent =
+        bp.summary_hint ||
+        "Urban Rail • Regional Rail (Suburban / RRTS / MEMU) • E-Bus • Active Mobility • Aerial Mobility";
+    }
 
     const body = document.getElementById("blueprintBody");
     const tabs = Array.isArray(bp.tabs) ? bp.tabs : [];
@@ -893,7 +877,7 @@
               <td>${esc(r.terminals || "")}</td>
               <td>${esc(r.length_km || "")}</td>
               <td>${renderLinkList(r.hubs)}</td>
-              <td>${renderBadges(r.statuses)}</td>
+              <td>${renderStatusDots(r.statuses)}</td>
             </tr>`
           )
           .join("");
@@ -945,7 +929,8 @@
     const query = searchInput ? searchInput.value.toLowerCase().trim() : "";
     const statusFilter = activePill ? activePill.getAttribute("data-status") || "ALL" : "ALL";
 
-    accordionBody.querySelectorAll("table.data-table tbody tr:not(.stack-drawer-row)").forEach((row) => {
+    accordionBody.querySelectorAll("table.data-table tbody tr:not(.stack-drawer-row):not(.wing-subheader-row)").forEach((row) => {
+      if (row.closest(".drawer-ledger-wrap")) return;
       const text = row.innerText.toLowerCase();
       const statusText = (row.getAttribute("data-status-text") || row.innerText).toUpperCase();
       const matchesQuery = !query || text.includes(query);
@@ -1062,6 +1047,7 @@
       })
       .then((data) => {
         renderMeta(data);
+        renderKpis(data);
         renderRegionalLinks(data);
         renderGateways(data);
         renderInterchanges(data);
