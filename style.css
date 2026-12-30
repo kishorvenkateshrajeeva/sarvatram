@@ -855,9 +855,10 @@ table.data-table tbody tr:hover {
   border-color: var(--ink);
 }
 
-tr.stack-drawer-row {
+tr.stack-drawer-row,
+table.data-table tbody tr.stack-drawer-row:hover {
   display: none;
-  background-color: transparent !important;
+  background-color: transparent;
 }
 
 tr.stack-drawer-row.open {
@@ -974,4 +975,3 @@ footer.sarvatram-footer {
   .gateway-tab-grid,
   .anchors-grid { grid-template-columns: 1fr; }
 }
-Processed and analyzed in code
