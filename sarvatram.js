@@ -168,6 +168,16 @@
     return slug && slug !== "index" ? slug.toLowerCase() : "bengaluru";
   }
 
+  function syncDownloadBarVisibility(dlBar, footerIntersecting) {
+    if (!dlBar) return;
+    const hasPdf = dlBar.dataset.hasPdf === "1";
+    if (!hasPdf || footerIntersecting) {
+      dlBar.classList.add("hidden-bar");
+    } else {
+      dlBar.classList.remove("hidden-bar");
+    }
+  }
+
   function renderMeta(data) {
     const meta = data.meta || {};
     const cityName = meta.city_name || "City";
@@ -187,14 +197,14 @@
 
     const dlBar = document.getElementById("downloadBar");
     const dlBtn = document.getElementById("downloadBtn");
-    if (dlBtn && dlBar) {
-      if (hasValue(meta.pdf_download_url) && meta.pdf_download_url !== "#") {
-        dlBtn.href = meta.pdf_download_url;
-        dlBar.classList.remove("hidden-bar");
-      } else {
-        dlBar.classList.add("hidden-bar");
-      }
+    const hasPdf = hasValue(meta.pdf_download_url) && meta.pdf_download_url !== "#";
+    if (dlBar) {
+      dlBar.dataset.hasPdf = hasPdf ? "1" : "0";
     }
+    if (dlBtn) {
+      dlBtn.href = hasPdf ? meta.pdf_download_url : "#";
+    }
+    syncDownloadBarVisibility(dlBar, false);
 
     const sibBox = document.getElementById("siblingLinks");
     const siblings = Array.isArray(meta.sibling_cities) ? meta.sibling_cities : [];
@@ -266,9 +276,6 @@
       </div>`;
   }
 
-  /* ==========================================================================
-     AEROTROPOLIS (Broadsheet Specification Ledger: Sections 01 - 04)
-     ========================================================================== */
   function renderAerotropolis(aero) {
     if (!hasValue(aero)) return "";
     const divs = Array.isArray(aero.divisions) ? aero.divisions : [];
@@ -277,7 +284,6 @@
       .map((d) => {
         const metaParts = [hasValue(d.iata_icao) ? d.iata_icao : "", hasValue(d.specs) ? d.specs : ""].filter(Boolean);
 
-        // Section 01: Terminals & Expansions
         const termRows = (d.terminals || [])
           .map((t) => {
             const scope = t.capacity_scope || t.specs || "—";
@@ -316,7 +322,6 @@
             </div>`
           : "";
 
-        // Section 02: Ground Transportation (5-Tier GTC)
         const gtcRows = (d.gtc_stack || []).map((g) => ({
           level: hasValue(g.elevation) ? `${g.level} [${g.elevation}]` : g.level,
           description: Array.isArray(g.modes) ? g.modes.join(" • ") : g.description || "",
@@ -330,7 +335,6 @@
           "Transit Mode & Intermodal Infrastructure"
         );
 
-        // Section 03: Expressways & Highways Connectivity
         const roadItems = Array.isArray(d.expressways)
           ? d.expressways
           : hasValue(d.expressways_text)
@@ -352,7 +356,6 @@
             </div>`
           : "";
 
-        // Section 04: Surrounding Business Precincts
         const flatPrecincts = [];
         (d.corridors || []).forEach((c) => {
           (c.precincts || []).forEach((p) => {
@@ -421,9 +424,6 @@
       </div>`;
   }
 
-  /* ==========================================================================
-     ZONES & NEIGHBOURHOODS (Zone = H1, Neighbourhood = H2, Embedded Anchors)
-     ========================================================================== */
   function renderTwoTrackMetrics(metricsObj) {
     const m = metricsObj || {};
     const renderTrack = (title, keys) => {
@@ -444,23 +444,45 @@
     return left || right ? `<div class="metrics-two-track">${left}${right}</div>` : "";
   }
 
+  function normalizeTransitStackRows(stack) {
+    if (!Array.isArray(stack) || !stack.length) return [];
+    const rows = [];
+    stack.forEach((entry) => {
+      if (!entry) return;
+      if (Array.isArray(entry.levels)) {
+        entry.levels.forEach((lvl) => {
+          rows.push({
+            level: lvl.level || entry.wing_title || "Level",
+            description: lvl.functions || lvl.description || "",
+            transfer: lvl.transfer || "",
+            status: lvl.status || ""
+          });
+        });
+      } else {
+        rows.push({
+          level: hasValue(entry.elevation) ? `${entry.level} [${entry.elevation}]` : entry.level,
+          description: entry.description || (Array.isArray(entry.modes) ? entry.modes.join(" • ") : ""),
+          transfer: entry.transfer || "",
+          status: entry.status || ""
+        });
+      }
+    });
+    return rows;
+  }
+
   function renderZones(zones) {
     if (!Array.isArray(zones) || !zones.length) return "";
     return zones
       .map((z) => {
         const nbs = (z.neighbourhoods || [])
           .map((nb) => {
-            const hasTransit = Array.isArray(nb.transit_stack) && nb.transit_stack.length > 0;
+            const stackRows = normalizeTransitStackRows(nb.transit_stack);
+            const hasTransit = stackRows.length > 0;
             const transitHtml = hasTransit
               ? renderElevationLedger(
                   "01",
                   "Transit Stacking & Intermodal Wings",
-                  nb.transit_stack.map((t) => ({
-                    level: hasValue(t.elevation) ? `${t.level} [${t.elevation}]` : t.level,
-                    description: t.description || (Array.isArray(t.modes) ? t.modes.join(" • ") : ""),
-                    transfer: t.transfer || "",
-                    status: t.status || ""
-                  })),
+                  stackRows,
                   "Transit Wings, Buildings & Intermodal Infrastructure"
                 )
               : "";
@@ -549,9 +571,6 @@
       .join("");
   }
 
-  /* ==========================================================================
-     PORT ZONE (Trimmed Maritime Broadsheet Ledger: Sections 01 - 04)
-     ========================================================================== */
   function renderZoneFinal(zf) {
     if (!hasValue(zf)) return "";
     const divs = (zf.divisions || [])
@@ -593,12 +612,7 @@
         const sec02 = renderElevationLedger(
           "02",
           "Intermodal Port Freight & Passenger Transit Stack",
-          (d.transit_stack || []).map((t) => ({
-            level: hasValue(t.elevation) ? `${t.level} [${t.elevation}]` : t.level,
-            description: t.description || (Array.isArray(t.modes) ? t.modes.join(" • ") : ""),
-            transfer: t.transfer || "",
-            status: t.status || ""
-          })),
+          normalizeTransitStackRows(d.transit_stack),
           "Port Intermodal Logistics & Freight Infrastructure"
         );
 
@@ -689,9 +703,6 @@
     body.innerHTML = content || `<div class="empty-state">No spatial guide data in this dataset.</div>`;
   }
 
-  /* ==========================================================================
-     TRANSIT REFERENCE DRAWERS (Gateways, Interchanges, Blueprint)
-     ========================================================================== */
   function getPrimaryGateways(gw) {
     const allItems = Array.isArray(gw.items) ? gw.items : [];
     const primaryItems = allItems.filter((item) => {
@@ -1032,11 +1043,7 @@
       const obs = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              dlBar.classList.add("hidden-bar");
-            } else if (dlBar.dataset.hasPdf === "1") {
-              dlBar.classList.remove("hidden-bar");
-            }
+            syncDownloadBarVisibility(dlBar, entry.isIntersecting);
           });
         },
         { threshold: 0.05 }
@@ -1054,11 +1061,6 @@
         return res.json();
       })
       .then((data) => {
-        const dlBar = document.getElementById("downloadBar");
-        const pdfUrl = data && data.meta && data.meta.pdf_download_url;
-        if (dlBar) {
-          dlBar.dataset.hasPdf = hasValue(pdfUrl) && pdfUrl !== "#" ? "1" : "0";
-        }
         renderMeta(data);
         renderRegionalLinks(data);
         renderGateways(data);
