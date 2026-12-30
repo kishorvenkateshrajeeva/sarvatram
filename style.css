@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Project Sarvatram — Sovereign Editorial CSS (v1.2 Broadsheet Ledger)
-   Static left-aligned header, hairline specification ledgers, 5-tier stacks.
+   Project Sarvatram — Sovereign Editorial CSS (v1.2 Final Broadsheet Ledger)
+   Unified Transit Guide & Spatial Guide, hairline tables, 5-tier elevation cues.
    ========================================================================== */
 
 :root {
@@ -26,7 +26,7 @@
 
 body {
   font-family: var(--font-sans);
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--ink);
   background-color: var(--bg);
   padding-bottom: 84px;
@@ -34,7 +34,7 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Static, Left-Aligned Banner (Never shrinks on scroll)
+   Static Banner (Never shrinks on scroll)
    -------------------------------------------------------------------------- */
 .sarvatram-banner {
   background: #09090b;
@@ -45,15 +45,22 @@ body {
 .banner-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 20px 28px;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.banner-left {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 3px;
 }
 
 .banner-brand {
-  font-size: 1.65rem;
+  font-size: 1.6rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: #ffffff;
@@ -63,11 +70,23 @@ body {
 }
 
 .banner-tagline {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: #a1a1aa;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.banner-nav a {
+  color: #e4e4e7;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.banner-nav a:hover {
+  color: #ffffff;
 }
 
 /* --------------------------------------------------------------------------
@@ -76,13 +95,13 @@ body {
 .container {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 40px 28px;
+  padding: 36px 28px;
 }
 
 .breadcrumb {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--ink-subtle);
-  margin-bottom: 24px;
+  margin-bottom: 22px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -103,63 +122,62 @@ body {
 }
 
 .city-title-block {
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 18px;
-  margin-bottom: 22px;
+  border-left: 4px solid var(--accent);
+  padding-left: 18px;
+  margin-bottom: 28px;
 }
 
 .city-title-block h1 {
-  font-size: 2.5rem;
+  font-size: 2.35rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--ink);
   line-height: 1.15;
+  margin-bottom: 8px;
 }
 
 .city-desc {
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   color: var(--ink-muted);
-  line-height: 1.75;
-  margin-bottom: 28px;
-  padding-left: 18px;
-  border-left: 3px solid var(--accent);
-  width: 100%;
+  line-height: 1.65;
+  max-width: 82ch;
 }
 
 .section-intro {
   font-size: 0.94rem;
   color: var(--ink-muted);
   line-height: 1.65;
-  margin-bottom: 16px;
-  width: 100%;
+  margin-bottom: 14px;
 }
 
 .empty-state {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--ink-subtle);
   border-top: 1px dashed var(--border-strong);
   border-bottom: 1px dashed var(--border-strong);
-  padding: 16px 0;
+  padding: 14px 0;
 }
 
 /* --------------------------------------------------------------------------
-   Optional KPI Snapshot Strip
+   KPI Strip (Compact Broadsheet Numbers Row)
    -------------------------------------------------------------------------- */
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px 20px;
-  padding: 14px 16px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  border: 1px solid var(--border-strong);
   background: var(--surface);
-  border-top: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
+  margin-bottom: 32px;
 }
 
-.kpi-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.kpi-cell {
+  padding: 12px 16px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.kpi-cell:last-child {
+  border-right: none;
 }
 
 .kpi-label {
@@ -169,6 +187,7 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-subtle);
+  margin-bottom: 4px;
 }
 
 .kpi-value {
@@ -181,17 +200,17 @@ body {
 .kpi-sub {
   font-size: 0.76rem;
   color: var(--ink-muted);
-  line-height: 1.35;
+  margin-top: 2px;
 }
 
 /* --------------------------------------------------------------------------
    Satellite / Regional Links Strip
    -------------------------------------------------------------------------- */
 .regional-strip {
-  padding: 18px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  margin-bottom: 8px;
+  margin-bottom: 24px;
 }
 
 .regional-label {
@@ -206,222 +225,19 @@ body {
 
 .regional-links-list {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.regional-links-list a,
-.regional-links-list span {
-  font-size: 0.94rem;
+  flex-wrap: wrap;
+  gap: 8px 18px;
 }
 
 /* --------------------------------------------------------------------------
-   Collapsible Transit Reference Drawers (Above Spatial Guide)
+   Broadsheet Specification Ledger Blocks (Transit & Spatial Guide)
    -------------------------------------------------------------------------- */
 .reference-drawers {
-  margin-top: 8px;
-  margin-bottom: 44px;
-  border-top: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
+  margin-bottom: 52px;
 }
 
-details.section-accordion {
-  border-bottom: 1px solid var(--border);
-}
-
-details.section-accordion:last-child {
-  border-bottom: none;
-}
-
-details.section-accordion summary {
-  padding: 20px 0;
-  font-size: 1.18rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  user-select: none;
-}
-
-details.section-accordion summary::-webkit-details-marker {
-  display: none;
-}
-
-details.section-accordion summary:hover {
-  color: var(--accent);
-}
-
-.summary-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.summary-hint {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--ink-subtle);
-}
-
-.summary-pill {
-  font-family: var(--font-mono);
-  color: var(--ink-muted);
-  border: 1px solid var(--border-strong);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 5px 12px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-}
-
-details.section-accordion summary:hover .summary-pill {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-}
-
-details.section-accordion[open] .summary-pill::before {
-  content: "CLOSE";
-}
-
-details.section-accordion:not([open]) .summary-pill::before {
-  content: "EXPLORE";
-}
-
-.accordion-body {
-  padding: 8px 0 32px 0;
-}
-
-/* --------------------------------------------------------------------------
-   Gateway Selector Strip (Flat Broadsheet Tabs)
-   -------------------------------------------------------------------------- */
-.gateway-tab-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  border-bottom: 1px solid var(--border-strong);
-  margin-bottom: 20px;
-}
-
-.gateway-tab-btn {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 10px 2px;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  color: var(--ink-subtle);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.gateway-tab-btn:hover {
-  color: var(--ink);
-}
-
-.gateway-tab-btn.active {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-  font-weight: 700;
-}
-
-.gateway-tab-tier {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--accent);
-}
-
-.gateway-tab-name {
-  font-size: 0.88rem;
-  font-weight: inherit;
-}
-
-/* --------------------------------------------------------------------------
-   Broadsheet Specification Ledger Primitives (Zero Boxed Cards)
-   -------------------------------------------------------------------------- */
-.spatial-subblock {
-  margin-top: 52px;
-  padding-top: 32px;
-  border-top: 2px solid var(--ink);
-}
-
-.spatial-subblock:first-child {
-  margin-top: 16px;
-  padding-top: 0;
-  border-top: none;
-}
-
-.zone-h1,
-.spatial-subblock > h2 {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  border-left: 4px solid var(--accent);
-  padding-left: 16px;
-  margin-bottom: 10px;
-  line-height: 1.2;
-}
-
-.nb-entry {
-  padding: 32px 0;
-  border-bottom: 1px solid var(--border-strong);
-}
-
-.nb-entry:last-child {
-  border-bottom: none;
-}
-
-.nb-h2,
-.nb-entry > h3,
-.campus-division > h3 {
-  font-size: 1.4rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  margin-bottom: 6px;
-  line-height: 1.25;
-}
-
-.campus-division {
-  padding-top: 24px;
-  margin-top: 24px;
-  border-top: 1px solid var(--border);
-}
-
-.campus-division:first-child {
-  padding-top: 0;
-  margin-top: 0;
-  border-top: none;
-}
-
-.campus-meta,
-.nb-local {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--ink-subtle);
-  margin-bottom: 10px;
-}
-
-.nb-summary {
-  font-size: 0.96rem;
-  color: var(--ink-muted);
-  line-height: 1.7;
-  margin-bottom: 20px;
-  width: 100%;
+.ledger-block {
+  margin-bottom: 36px;
 }
 
 .ledger-section {
@@ -437,7 +253,7 @@ details.section-accordion:not([open]) .summary-pill::before {
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--ink);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .ledger-num {
@@ -457,7 +273,7 @@ details.section-accordion:not([open]) .summary-pill::before {
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--border-strong);
   background: var(--surface);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 
 .ledger-strip-main {
@@ -468,6 +284,52 @@ details.section-accordion:not([open]) .summary-pill::before {
 .ledger-strip-main strong {
   color: var(--ink);
   margin-right: 10px;
+}
+
+/* Gateway & Blueprint Inline Tab Strips */
+.tab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  border-bottom: 1px solid var(--border-strong);
+  margin-bottom: 14px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-subtle);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+}
+
+.tab-btn.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 700;
+}
+
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+.gateway-meta {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
 }
 
 /* 5-Tier Elevation Left-Border Color Cues */
@@ -502,6 +364,84 @@ details.section-accordion:not([open]) .summary-pill::before {
 .status-dot.pln { background: #2563eb; }
 .status-dot.rec { background: #dc2626; }
 
+/* --------------------------------------------------------------------------
+   Spatial Guide Sections
+   -------------------------------------------------------------------------- */
+.spatial-subblock {
+  margin-top: 52px;
+  padding-top: 32px;
+  border-top: 2px solid var(--ink);
+}
+
+.zone-h1,
+.spatial-subblock > h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  border-left: 4px solid var(--accent);
+  padding-left: 16px;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.nb-entry {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.nb-entry:last-child {
+  border-bottom: none;
+}
+
+.nb-h2 {
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.25;
+}
+
+.campus-division {
+  padding-top: 24px;
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.campus-division:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: none;
+}
+
+.campus-meta,
+.nb-local {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-subtle);
+  margin-bottom: 10px;
+}
+
+.nb-summary {
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+/* Wing Sub-Header Row inside Elevation Ledger */
+table.data-table tr.wing-header-row td {
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
 /* Two-Track Ward Metrics (People vs Business) */
 .metrics-two-track {
   display: grid;
@@ -525,21 +465,21 @@ details.section-accordion:not([open]) .summary-pill::before {
 .metrics-track-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .metric-item {
-  font-size: 0.88rem;
-  line-height: 1.55;
+  font-size: 0.86rem;
+  line-height: 1.5;
   color: var(--ink-muted);
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: 185px 1fr;
   gap: 10px;
 }
 
 .metric-key {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -573,39 +513,39 @@ details.section-accordion:not([open]) .summary-pill::before {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .anchor-list li {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   line-height: 1.5;
   color: var(--ink-muted);
 }
 
 /* --------------------------------------------------------------------------
-   Hairline Ledger Tables & Wing Sub-Headers
+   Hairline Ledger Tables
    -------------------------------------------------------------------------- */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
-  margin: 6px 0 16px 0;
+  margin: 4px 0 14px 0;
 }
 
 table.data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   text-align: left;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 table.data-table th {
   color: var(--ink);
   background: var(--surface);
-  padding: 10px 12px;
+  padding: 9px 12px;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border-top: 2px solid var(--ink);
@@ -629,31 +569,30 @@ table.data-table tbody tr:hover {
   background-color: var(--surface);
 }
 
-table.data-table tbody tr.wing-subheader-row,
-table.data-table tbody tr.wing-subheader-row:hover {
-  background-color: var(--surface);
+table.data-table tbody tr.stack-drawer-row,
+table.data-table tbody tr.stack-drawer-row:hover {
+  display: none;
+  background-color: transparent;
 }
 
-table.data-table tbody tr.wing-subheader-row td {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--ink);
-  padding: 8px 12px;
-  border-top: 1px solid var(--border-strong);
+table.data-table tbody tr.stack-drawer-row.open {
+  display: table-row;
+}
+
+.stack-drawer-cell {
+  padding: 0 0 12px 0;
   border-bottom: 1px solid var(--border-strong);
 }
 
 .cell-stack {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .elev-label {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
@@ -668,34 +607,31 @@ table.data-table tbody tr.wing-subheader-row td {
 }
 
 /* --------------------------------------------------------------------------
-   Filters, Tabs & Links
+   Filters, Buttons & Links
    -------------------------------------------------------------------------- */
 .filter-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px 14px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
 }
 
 .search-input {
-  flex: 1 1 260px;
+  flex: 1 1 280px;
   padding: 8px 12px;
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: 4px;
   font-family: var(--font-sans);
   font-size: 0.86rem;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--bg);
   outline: none;
 }
 
 .search-input:focus {
-  border-color: var(--accent);
-  background: #ffffff;
+  border-color: var(--ink);
 }
 
 .status-pills {
@@ -710,8 +646,8 @@ table.data-table tbody tr.wing-subheader-row td {
   color: var(--ink-muted);
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 5px 12px;
-  border-radius: 999px;
+  padding: 5px 11px;
+  border-radius: 4px;
   cursor: pointer;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -723,67 +659,10 @@ table.data-table tbody tr.wing-subheader-row td {
   border-color: var(--ink);
 }
 
-.tab-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 18px;
-}
-
-.tab-btn {
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--ink-subtle);
-  font-family: var(--font-sans);
-  font-size: 0.86rem;
-  font-weight: 600;
-  padding: 9px 2px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.tab-btn:hover {
-  color: var(--ink);
-}
-
-.tab-btn.active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-  font-weight: 700;
-}
-
-.tab-pane {
-  display: none;
-}
-
-.tab-pane.active {
-  display: block;
-}
-
-.gateway-card {
-  padding: 4px 0 12px 0;
-}
-
-.gateway-card h3 {
-  font-size: 1.24rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  margin-bottom: 4px;
-}
-
-.gateway-meta {
-  font-size: 0.86rem;
-  color: var(--ink-muted);
-  margin-bottom: 12px;
-}
-
 .node-link {
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1.5px dotted var(--accent);
+  border-bottom: 1px dotted var(--accent);
   font-weight: 600;
   cursor: pointer;
   background: none;
@@ -800,26 +679,16 @@ table.data-table tbody tr.wing-subheader-row td {
   color: var(--accent);
 }
 
-@keyframes nodeFlash {
-  0%, 70% { background-color: #fef08a; }
-  100% { background-color: transparent; }
-}
-
-.highlight-pulse {
-  animation: nodeFlash 2.2s ease-out forwards;
-  scroll-margin-top: 32px;
-}
-
 .stack-btn {
   display: inline-block;
-  margin-top: 6px;
+  margin-top: 4px;
   background: var(--surface);
   color: var(--ink-muted);
   border: 1px solid var(--border-strong);
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
   cursor: pointer;
   font-family: var(--font-mono);
 }
@@ -830,18 +699,14 @@ table.data-table tbody tr.wing-subheader-row td {
   border-color: var(--ink);
 }
 
-tr.stack-drawer-row,
-table.data-table tbody tr.stack-drawer-row:hover {
-  display: none;
-  background-color: transparent;
+@keyframes nodeFlash {
+  0%, 70% { background-color: #fef08a; }
+  100% { background-color: transparent; }
 }
 
-tr.stack-drawer-row.open {
-  display: table-row;
-}
-
-.drawer-ledger-wrap {
-  padding: 8px 0 12px 0;
+.highlight-pulse {
+  animation: nodeFlash 2.2s ease-out forwards;
+  scroll-margin-top: 32px;
 }
 
 /* --------------------------------------------------------------------------
@@ -849,11 +714,11 @@ tr.stack-drawer-row.open {
    -------------------------------------------------------------------------- */
 footer.sarvatram-footer {
   text-align: left;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--ink-subtle);
-  line-height: 1.8;
+  line-height: 1.7;
   margin-top: 56px;
-  padding: 28px 0;
+  padding: 24px 0;
   border-top: 1px solid var(--border);
 }
 
@@ -864,7 +729,7 @@ footer.sarvatram-footer {
 }
 
 .footer-links {
-  margin-top: 8px;
+  margin-top: 6px;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -945,9 +810,9 @@ footer.sarvatram-footer {
 }
 
 @media (max-width: 640px) {
-  .banner-inner { padding: 16px 20px; }
+  .banner-inner { padding: 14px 18px; }
   .banner-brand { font-size: 1.35rem; }
-  .container { padding: 28px 20px; }
+  .container { padding: 24px 18px; }
   .city-title-block h1 { font-size: 1.85rem; }
   .zone-h1,
   .spatial-subblock > h2 { font-size: 1.55rem; }
