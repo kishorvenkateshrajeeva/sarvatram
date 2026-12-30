@@ -33,15 +33,18 @@
 
     <p class="city-desc" id="cityDesc"></p>
 
+    <!-- Compact KPI Strip (renders only when kpis[] is provided) -->
+    <section class="kpi-strip" id="kpiStrip" aria-label="Transit Snapshot" style="display: none;"></section>
+
     <!-- Satellite & Regional Links (renders only when sub-city pages exist) -->
     <section class="regional-strip" id="regionalLinksBar" aria-label="Satellite and Regional Links" style="display: none;"></section>
 
-    <!-- Transit Reference Drawers (all collapsed by default) -->
+    <!-- Transit Reference Drawers (Broadsheet Specification Ledger) -->
     <section class="reference-drawers" aria-label="Transit Reference">
       <details class="section-accordion" id="acc-gateways">
         <summary>
           <div class="summary-title-group">
-            <span>Transit Gateways</span>
+            <span><span class="ledger-num" style="margin-right:8px;">01</span>Transit Gateways</span>
             <span class="summary-hint" id="gwSummaryHint"></span>
           </div>
           <span class="summary-pill"></span>
@@ -52,7 +55,7 @@
       <details class="section-accordion" id="acc-interchanges">
         <summary>
           <div class="summary-title-group">
-            <span>Interchange Stations</span>
+            <span><span class="ledger-num" style="margin-right:8px;">02</span>Interchange Stations</span>
             <span class="summary-hint" id="icSummaryHint"></span>
           </div>
           <span class="summary-pill"></span>
@@ -63,7 +66,7 @@
       <details class="section-accordion" id="acc-blueprint">
         <summary>
           <div class="summary-title-group">
-            <span>Transit Blueprint</span>
+            <span><span class="ledger-num" style="margin-right:8px;">03</span>Transit Blueprint</span>
             <span class="summary-hint" id="bpSummaryHint"></span>
           </div>
           <span class="summary-pill"></span>
@@ -76,7 +79,7 @@
     <section id="spatialGuideBody" aria-label="Spatial Guide"></section>
 
     <footer class="sarvatram-footer">
-      <p class="footer-copy">All Rights Reserved &copy; copyright Kishor Rajeeva &middot; Sarvatram Spatial Index v1.1</p>
+      <p class="footer-copy">All Rights Reserved &copy; copyright Kishor Rajeeva &middot; Sarvatram Spatial Index v1.2</p>
       <div class="footer-links" id="siblingLinks"></div>
     </footer>
   </main>
