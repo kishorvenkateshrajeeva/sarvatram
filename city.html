@@ -13,8 +13,13 @@
 
   <header class="sarvatram-banner" id="siteBanner">
     <div class="banner-inner">
-      <a href="index.html" class="banner-brand">Sarvatram</a>
-      <span class="banner-tagline">Everywhere, Simplified</span>
+      <div class="banner-left">
+        <a href="index.html" class="banner-brand">Sarvatram</a>
+        <span class="banner-tagline">Everywhere, Simplified</span>
+      </div>
+      <nav class="banner-nav" aria-label="Primary Navigation">
+        <a href="index.html#cities">Cities</a>
+      </nav>
     </div>
   </header>
 
@@ -29,50 +34,40 @@
 
     <div class="city-title-block">
       <h1 id="cityHeading">Loading City...</h1>
+      <p class="city-desc" id="cityDesc"></p>
     </div>
 
-    <p class="city-desc" id="cityDesc"></p>
-
-    <!-- Compact KPI Strip (renders only when kpis[] is provided) -->
-    <section class="kpi-strip" id="kpiStrip" aria-label="Transit Snapshot" style="display: none;"></section>
+    <!-- Compact Broadsheet KPI Strip -->
+    <section class="kpi-strip" id="kpiStrip" aria-label="Current Transit Snapshot" style="display: none;"></section>
 
     <!-- Satellite & Regional Links (renders only when sub-city pages exist) -->
     <section class="regional-strip" id="regionalLinksBar" aria-label="Satellite and Regional Links" style="display: none;"></section>
 
-    <!-- Transit Reference Drawers (Broadsheet Specification Ledger) -->
-    <section class="reference-drawers" aria-label="Transit Reference">
-      <details class="section-accordion" id="acc-gateways">
-        <summary>
-          <div class="summary-title-group">
-            <span><span class="ledger-num" style="margin-right:8px;">01</span>Transit Gateways</span>
-            <span class="summary-hint" id="gwSummaryHint"></span>
-          </div>
-          <span class="summary-pill"></span>
-        </summary>
-        <div class="accordion-body" id="gatewaysBody"></div>
-      </details>
+    <!-- Transit Guide: Unified Broadsheet Specification Ledger (01 Gateways -> 02 Interchanges -> 03 Blueprint) -->
+    <section class="reference-drawers" id="transitGuideBody" aria-label="Transit Guide">
+      <div class="ledger-block" id="sec-gateways">
+        <div class="ledger-heading">
+          <span class="ledger-num">01</span>
+          <span>Transit Gateways</span>
+        </div>
+        <div id="gatewaysBody"></div>
+      </div>
 
-      <details class="section-accordion" id="acc-interchanges">
-        <summary>
-          <div class="summary-title-group">
-            <span><span class="ledger-num" style="margin-right:8px;">02</span>Interchange Stations</span>
-            <span class="summary-hint" id="icSummaryHint"></span>
-          </div>
-          <span class="summary-pill"></span>
-        </summary>
-        <div class="accordion-body" id="interchangesBody"></div>
-      </details>
+      <div class="ledger-block" id="sec-interchanges">
+        <div class="ledger-heading">
+          <span class="ledger-num">02</span>
+          <span>Transit Interchanges</span>
+        </div>
+        <div id="interchangesBody"></div>
+      </div>
 
-      <details class="section-accordion" id="acc-blueprint">
-        <summary>
-          <div class="summary-title-group">
-            <span><span class="ledger-num" style="margin-right:8px;">03</span>Transit Blueprint</span>
-            <span class="summary-hint" id="bpSummaryHint"></span>
-          </div>
-          <span class="summary-pill"></span>
-        </summary>
-        <div class="accordion-body" id="blueprintBody"></div>
-      </details>
+      <div class="ledger-block" id="sec-blueprint">
+        <div class="ledger-heading">
+          <span class="ledger-num">03</span>
+          <span>Transit Blueprint</span>
+        </div>
+        <div id="blueprintBody"></div>
+      </div>
     </section>
 
     <!-- Spatial Guide: Broadsheet Specification Ledger (Aerotropolis -> Zones -> Port Zone) -->
